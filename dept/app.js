@@ -529,7 +529,7 @@ var GAL_SHOW=15;
 var GAL=[{"id":"20221126-1","d":"2022.11.26","t":"13대 학회 학위복 기념촬영","h":"13대","hx":1,"p":[["01","야외 단체 기념촬영"],["02","학생회 앞 단체 촬영"],["03","야외 기념촬영"],["04","기념 인물 촬영"]]},{"id":"20221027-1","d":"2022.10.27","t":"제5회 동문회장배 골프대회 발전기금 전달","h":"13대","hx":1,"p":[["01","발전기금 및 장학금 1,000만원 전달"],["02","발전기금 및 장학금 3,000만원 전달"]]},{"id":"20261104-1","d":"2026.11.04","t":"재학생 친선골프","p":[["02","단체 사진"],["01","23기 라운딩"],["03","티오프 전"],["04","회식"],["05","회식"]]},{"id":"20261015-1","d":"2026.10.15","t":"EMBA 동문회장배 골프대회","p":[["02","단체 사진"],["01","김윤석 동문회장"],["03","메달리스트"],["04","시상식"],["05","신페리오 우승"]]},{"id":"20260912-1","d":"2026.09.12","t":"재학생 네트워킹데이","p":[["04","행사 포스터"],["01","발표"],["02","발표"],["03","조별 네트워킹"]]},{"id":"20260905-1","d":"2026.09.05","t":"개강연 · 신입생 환영회","p":[["01","개강연 · 신입생 환영회"],["02","25기 신입생"],["03","축하공연"],["04","축하공연"],["05","축하공연"]]},{"id":"20260822-2","d":"2026.08.22","t":"20기 학위수여식","p":[["03","학위 수여"],["01","기수회장 답사"],["02","학위 수여"],["04","학위 수여"],["05","학위 수여"],["06","학위 수여"],["07","학위 수여"],["08","학위 수여"],["09","학위 수여"],["10","학위 수여"],["11","졸업생 답사"],["12","학과장님"],["13","학과장님"],["14","행사 준비"]]},{"id":"20260822-1","d":"2026.08.22","t":"25기 신입생 오리엔테이션","p":[["01","단체 사진"],["02","선배와의 대화"],["03","선배와의 대화"],["04","학과장님 소개"]]}];
 function hostTxt(h){return /동문회/.test(h)?'동문회':String(h).replace(/\D/g,'')+'대'}
 function galGen(d){var m=String(d||'').match(/^(\d{4})\.(\d{1,2})/);if(!m)return '';var g=23+(2*+m[1]+(+m[2]>=7?1:0)-(2*2026+1));return g>0?g+'대':''}
-function galSrc(a,p,t){if(a.r)return t?(p[2]||p[0]):p[0];return 'img/gallery/'+a.id+'/'+p[0]+(t?'_t':'')+'.jpg'}
+function galSrc(a,p,t){if(a.r||/^(https?:|\/)/.test(p[0]))return t?(p[2]||p[0]):p[0];return 'img/gallery/'+a.id+'/'+p[0]+(t?'_t':'')+'.jpg'}
 function renderGal(all){
   var box=$('#gal');if(!box)return;
   GAL.forEach(function(a){if(a.hx){}else if(/동문회/.test(a.t)||a.h==='동문회')a.h='동문회';else a.h=galGen(a.d)||a.h||''});
@@ -596,22 +596,31 @@ document.addEventListener('keydown',function(e){
 renderGal();
 // 소식 전하기로 올라온 글(경조사·갤러리)을 서버(/api/posts)에서 받아 화면에 합친다
 var TITLE_FIX={e8c1e69e9c:'13기 신입생 오리엔테이션 어울림마당'}; // 올린 글 제목 보정(글 ID → 제목)
+var GAL_EXTRA={'6f55fc3c1d':[['/img/gallery/20250521-x/01.jpg','','/img/gallery/20250521-x/01_t.jpg'],['/img/gallery/20250521-x/02.jpg','','/img/gallery/20250521-x/02_t.jpg'],['/img/gallery/20250521-x/03.jpg','','/img/gallery/20250521-x/03_t.jpg'],['/img/gallery/20250521-x/04.jpg','','/img/gallery/20250521-x/04_t.jpg'],['/img/gallery/20250521-x/05.jpg','','/img/gallery/20250521-x/05_t.jpg'],['/img/gallery/20250521-x/06.jpg','','/img/gallery/20250521-x/06_t.jpg'],['/img/gallery/20250521-x/07.jpg','','/img/gallery/20250521-x/07_t.jpg'],['/img/gallery/20250521-x/08.jpg','','/img/gallery/20250521-x/08_t.jpg'],['/img/gallery/20250521-x/09.jpg','','/img/gallery/20250521-x/09_t.jpg'],['/img/gallery/20250521-x/10.jpg','','/img/gallery/20250521-x/10_t.jpg'],['/img/gallery/20250521-x/11.jpg','','/img/gallery/20250521-x/11_t.jpg'],['/img/gallery/20250521-x/12.jpg','','/img/gallery/20250521-x/12_t.jpg'],['/img/gallery/20250521-x/13.jpg','','/img/gallery/20250521-x/13_t.jpg']]}; // 올린 글 뒤에 이어 붙일 사진(글 ID → 사진)
 var HIDE_PHOTOS=['fa7c533e05-p1.jpg']; // 화면에서 뺄 사진(파일명 일부)
 function loadPosts(){
   fetch('/api/posts',{cache:'no-cache'}).then(function(r){return r.json()}).then(function(d){
     if(!d||!d.ok||!d.posts)return;
-    CARE=CARE.filter(function(c){return !c.rid});GAL=GAL.filter(function(a){return !a.r});NEWS=NEWS.filter(function(n){return !n.rid});
+    CARE=CARE.filter(function(c){return !c.rid});GAL=GAL.filter(function(a){return !a.r});GAL.forEach(function(a){if(a.p0){a.p=a.p0.slice();a.p0=null}});NEWS=NEWS.filter(function(n){return !n.rid});
     var care=[];
     d.posts.forEach(function(p){
       if(TITLE_FIX[p.id])p.t=TITLE_FIX[p.id];
       if(p.type==='care')care.push({rid:p.id,k:p.k,gen:p.gen,name:p.name,t:p.t,rows:p.rows||[],note:p.note||'',url:p.url||'',cta:p.cta||''});
       else if(p.type==='gallery'&&p.p&&(p.p=p.p.filter(function(x){return !HIDE_PHOTOS.some(function(h){return String(x.u).indexOf(h)>-1})})).length){
         var id='r'+p.id,nt=function(x){return String(x||'').replace(/^20\d\d(학년도)?\s*/,'').replace(/\s+/g,'')};
-        if(GAL.some(function(a){return a.d===p.d&&nt(a.t)===nt(p.t)}))return; // 같은 날짜·같은 제목은 중복으로 보고 올리지 않음
+        var np=p.p.map(function(x){return [x.u,x.c||'',x.t||x.u]});
+        var ex=GAL.filter(function(a){return a.d===p.d&&nt(a.t)===nt(p.t)})[0];
+        if(ex){ // 같은 날짜·같은 제목 앨범이 있으면 기존 사진 뒤에 이어 붙인다(기존 것은 그대로)
+          if(!ex.p0)ex.p0=ex.p.slice();
+          var have={};ex.p.forEach(function(q){have[q[0]]=1});
+          ex.p=ex.p.concat(np.filter(function(q){return !have[q[0]]}));
+          return;
+        }
         GAL.push({id:id,r:1,d:p.d,t:String(p.t||'').replace(/^20\d\d(학년도)?\s*/,''),h:/동문회\s*(?:가\s*)?주관/.test(String(p.s||''))||p.h==='동문회'?'동문회':p.h||(function(m){return m?m[1]+'대':''})(String(p.s||'').match(/(\d{1,2})\s*(?:기|대)\s*(?:학회)?\s*주관/)),p:p.p.map(function(x){return [x.u,x.c||'',x.t||x.u]})});
         if(p.s)NEWS.push({rid:p.id,d:p.d.replace(/\./g,'-'),t:'event',src:'학과 소식',title:p.t,sum:p.s,url:SITE+'?a='+id+'#/about'});
       }
     });
+    Object.keys(GAL_EXTRA).forEach(function(k){var a=GAL.filter(function(x){return x.id==='r'+k})[0];if(!a)return;var have={};a.p.forEach(function(q){have[q[0]]=1});a.p=a.p.concat(GAL_EXTRA[k].filter(function(q){return !have[q[0]]}))});
     CARE=care.concat(CARE);
     renderCare();renderGal();renderNews();
   }).catch(function(){});
