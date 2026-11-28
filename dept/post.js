@@ -29,7 +29,7 @@
   M.innerHTML = '<div class="in pm"><h3 id="pmT">소식 전하기</h3><div id="pmB"></div><div class="act"><button class="btn-lg pm-x" type="button">닫기</button></div></div>';
   document.body.appendChild(M);
   function body(h, title) { $('#pmB').innerHTML = h; $('#pmT').textContent = title || '소식 전하기'; var f = $('#pmB input,#pmB textarea'); if (f) setTimeout(function () { f.focus() }, 50) }
-  function open() { M.classList.add('on'); document.body.style.overflow = 'hidden'; TOKEN && ME ? stepType() : (TOKEN ? check() : stepEmail()) }
+  function open() { M.classList.add('on'); document.body.style.overflow = 'hidden'; if (TOKEN) { stepType(); if (!ME) check() } else stepEmail() }
   function close() { if (BUSY && !confirm('올리는 중입니다. 닫으면 중단됩니다. 닫을까요?')) return; M.classList.remove('on'); document.body.style.overflow = '' }
   M.addEventListener('click', function (e) { if (e.target === M || e.target.closest('.pm-x')) close() });
   ['click', 'keydown', 'input', 'dragover'].forEach(function (n) { M.addEventListener(n, function () { if (TOKEN) ssSet('emba_post', TOKEN) }) }); // 쓰는 동안은 30분이 계속 연장됨
@@ -38,7 +38,7 @@
 
   // ── 로그인 ──
   function check() { // 새로고침 뒤 세션이 남아 있으면 내 글 요청으로 유효성 확인
-    api('/api/posts?mine=1', null, 'GET').then(function (d) { if (d.ok) { ME = ME || { name: '', gen: '' }; stepType() } else { TOKEN = ''; ssSet('emba_post', ''); stepEmail() } });
+    api('/api/posts?mine=1', null, 'GET').then(function (d) { if (d.ok) { ME = ME || { name: '', gen: '' } } else { TOKEN = ''; ssSet('emba_post', ''); if (M.classList.contains('on') && !TYPE) stepEmail('로그인이 만료됐습니다. 다시 인증해 주세요.') } });
   }
   function stepEmail(msg) {
     body((msg ? '<p class="lmsg">' + msg + '</p>' : '') + '<p>현재 3학기 원우(23기)와 다음 기수 임원(회장·부회장·사무총장)만 소식을 올릴 수 있습니다. 명단에 등록된 이메일을 입력해 주세요.</p>' +
