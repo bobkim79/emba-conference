@@ -423,7 +423,7 @@ var PROFS=[
  {n:"송세영",img:"img/prof/song-seyoung.jpg",lec:"사업계획서이론과실전",email:"ssy4743@naver.com"},
  {n:"신현주",img:"img/prof/shin-hyunju.jpg",lec:"경영정보시스템",email:"nayarexia@nate.com"},
  {n:"안여령",lec:"오케스트라리더십",email:"manito92@gmail.com"},
- {n:"정권택",lec:"AI시대의인적자원관리",email:"seriojkt@gmail.com"}
+ {n:"정권택",img:"img/prof/jung-kwontaek.jpg",lec:"AI시대의인적자원관리",email:"seriojkt@gmail.com"}
 ];
 var PROF_PHONE=null;
 var SILH='<svg viewBox="0 0 88 88" aria-hidden="true"><rect width="88" height="88" fill="#fff"/><circle cx="44" cy="34" r="15" fill="#D4D4DA"/><path d="M14 88c0-20 13-31 30-31s30 11 30 31z" fill="#D4D4DA"/></svg>';
