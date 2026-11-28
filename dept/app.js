@@ -595,6 +595,7 @@ document.addEventListener('keydown',function(e){
 });
 renderGal();
 // 소식 전하기로 올라온 글(경조사·갤러리)을 서버(/api/posts)에서 받아 화면에 합친다
+var TITLE_FIX={e8c1e69e9c:'13기 신입생 오리엔테이션 어울림마당'}; // 올린 글 제목 보정(글 ID → 제목)
 var HIDE_PHOTOS=['fa7c533e05-p1.jpg']; // 화면에서 뺄 사진(파일명 일부)
 function loadPosts(){
   fetch('/api/posts',{cache:'no-cache'}).then(function(r){return r.json()}).then(function(d){
@@ -602,6 +603,7 @@ function loadPosts(){
     CARE=CARE.filter(function(c){return !c.rid});GAL=GAL.filter(function(a){return !a.r});NEWS=NEWS.filter(function(n){return !n.rid});
     var care=[];
     d.posts.forEach(function(p){
+      if(TITLE_FIX[p.id])p.t=TITLE_FIX[p.id];
       if(p.type==='care')care.push({rid:p.id,k:p.k,gen:p.gen,name:p.name,t:p.t,rows:p.rows||[],note:p.note||'',url:p.url||'',cta:p.cta||''});
       else if(p.type==='gallery'&&p.p&&(p.p=p.p.filter(function(x){return !HIDE_PHOTOS.some(function(h){return String(x.u).indexOf(h)>-1})})).length){
         var id='r'+p.id,nt=function(x){return String(x||'').replace(/^20\d\d(학년도)?\s*/,'').replace(/\s+/g,'')};
