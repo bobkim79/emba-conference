@@ -311,18 +311,17 @@ function renderMembers(){
     $('#mbody').innerHTML='<tr><td colspan="9" class="empty">'+(MEMBERS_STATE==='loading'?'원우 명단을 불러오고 있습니다…':'원우 명단을 불러오지 못했습니다. 잠시 후 새로고침해 주세요.')+'</td></tr>';
     return;
   }
-  var roleN=MEMBERS.filter(isBoard).length,secN=MEMBERS.filter(isSec).length;
-  $('#nchips').innerHTML=[['all','전체',MEMBERS.length],['role','회장단',roleN],['sec','사무총장',secN]].map(function(x){return '<button class="chip'+(ncat===x[0]?' on':'')+'" data-t="'+x[0]+'">'+x[1]+'<small>'+x[2]+'</small></button>'}).join('');
+  var TABS=[['all','전체'],['role','회장단'],['vice','부회장단'],['sec','사무총장'],['adv','고문'],['golf','골프회장']];
+  $('#nchips').innerHTML=TABS.map(function(x){return [x[0],x[1],x[0]==='all'?MEMBERS.length:MEMBERS.filter(function(m){return inCat(m,x[0])}).length]}).map(function(x){return '<button class="chip'+(ncat===x[0]?' on':'')+'" data-t="'+x[0]+'">'+x[1]+'<small>'+x[2]+'</small></button>'}).join('');
   var q=$('#nq').value.trim().toLowerCase(),g=$('#ngen').value,html='';
   var list=MEMBERS.filter(function(m){
-    if(ncat==='role'&&!isBoard(m))return false;
-    if(ncat==='sec'&&!isSec(m))return false;
+    if(!inCat(m,ncat))return false;
     if(g&&m.g!==g)return false;
     if(!q)return true;
     var p=PRIV&&PRIV[m.i]||{};
     return [m.g,m.n,m.r,m.cat,m.co,p.co,p.job,p.desc].join(' ').toLowerCase().indexOf(q)>=0;
   });
-  if(ncat==='sec')list=list.slice().sort(function(a,b){return roleNo(b)-roleNo(a)});
+  if(ncat==='sec'||ncat==='role'||ncat==='vice')list=list.slice().sort(function(a,b){return roleNo(b)-roleNo(a)});
   list.forEach(function(m){html+=memberRows(m)});
   $('#mbody').innerHTML=html||'<tr><td colspan="9" class="empty">조건에 맞는 원우가 없습니다.</td></tr>';
 }
@@ -334,6 +333,13 @@ renderMembers();
 var ROLES=[["25기","손소희","25대 사무총장"],["24기","구민정","24대 사무총장"],["21기","전다슬","21대 사무총장"],["20기","김종헌","20기 회장"],["20기","김현창","20기 사무총장"],["20기","김정수","20대 사무총장"],["19기","조인우","19대 사무총장"],["18기","유진엽","18대 사무총장"],["17기","김태경","17대 사무총장"],["16기","이경일","16대 사무총장"],["14기","천승환","14대 사무총장"]];
 function isSec(m){return /사무(총장|국장)/.test(m.r||'')}
 function isBoard(m){return !!m.r&&!isSec(m)}
+function inCat(m,c){var r=String(m.r||'');if(c==='all')return true;if(!r)return false;
+  if(c==='sec')return isSec(m);
+  if(c==='adv')return /고문/.test(r);
+  if(c==='golf')return /골프회장/.test(r);
+  if(c==='vice')return /부(회장|학회장|원우회장|동문회장|기수회장)/.test(r);
+  if(c==='role')return /(원우회장|동문회장|학회장|기수\s*회장|\d+기\s*회장)/.test(r.replace(/부(회장|학회장|원우회장|동문회장|기수회장)/g,''));
+  return false}
 function roleNo(m){var x=String(m.r||'').match(/(\d+)/);return x?+x[1]:0}
 function applyRoles(){
   MEMBERS.forEach(function(m){var n=parseInt(m.g,10),r=String(m.r||'').trim();
