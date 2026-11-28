@@ -596,7 +596,7 @@ document.addEventListener('keydown',function(e){
 renderGal();
 // 소식 전하기로 올라온 글(경조사·갤러리)을 서버(/api/posts)에서 받아 화면에 합친다
 var TITLE_FIX={e8c1e69e9c:'13기 신입생 오리엔테이션 어울림마당'}; // 올린 글 제목 보정(글 ID → 제목)
-var GAL_EXTRA={'6f55fc3c1d':[['/img/gallery/20250521-x/01.jpg','','/img/gallery/20250521-x/01_t.jpg'],['/img/gallery/20250521-x/02.jpg','','/img/gallery/20250521-x/02_t.jpg'],['/img/gallery/20250521-x/03.jpg','','/img/gallery/20250521-x/03_t.jpg'],['/img/gallery/20250521-x/04.jpg','','/img/gallery/20250521-x/04_t.jpg'],['/img/gallery/20250521-x/05.jpg','','/img/gallery/20250521-x/05_t.jpg'],['/img/gallery/20250521-x/06.jpg','','/img/gallery/20250521-x/06_t.jpg'],['/img/gallery/20250521-x/07.jpg','','/img/gallery/20250521-x/07_t.jpg'],['/img/gallery/20250521-x/08.jpg','','/img/gallery/20250521-x/08_t.jpg'],['/img/gallery/20250521-x/09.jpg','','/img/gallery/20250521-x/09_t.jpg'],['/img/gallery/20250521-x/10.jpg','','/img/gallery/20250521-x/10_t.jpg'],['/img/gallery/20250521-x/11.jpg','','/img/gallery/20250521-x/11_t.jpg'],['/img/gallery/20250521-x/12.jpg','','/img/gallery/20250521-x/12_t.jpg'],['/img/gallery/20250521-x/13.jpg','','/img/gallery/20250521-x/13_t.jpg']]}; // 올린 글 뒤에 이어 붙일 사진(글 ID → 사진)
+var GAL_EXTRA={'2025.05.21':[['/img/gallery/20250521-x/01.jpg','','/img/gallery/20250521-x/01_t.jpg'],['/img/gallery/20250521-x/02.jpg','','/img/gallery/20250521-x/02_t.jpg'],['/img/gallery/20250521-x/03.jpg','','/img/gallery/20250521-x/03_t.jpg'],['/img/gallery/20250521-x/04.jpg','','/img/gallery/20250521-x/04_t.jpg'],['/img/gallery/20250521-x/05.jpg','','/img/gallery/20250521-x/05_t.jpg'],['/img/gallery/20250521-x/06.jpg','','/img/gallery/20250521-x/06_t.jpg'],['/img/gallery/20250521-x/07.jpg','','/img/gallery/20250521-x/07_t.jpg'],['/img/gallery/20250521-x/08.jpg','','/img/gallery/20250521-x/08_t.jpg'],['/img/gallery/20250521-x/09.jpg','','/img/gallery/20250521-x/09_t.jpg'],['/img/gallery/20250521-x/10.jpg','','/img/gallery/20250521-x/10_t.jpg'],['/img/gallery/20250521-x/11.jpg','','/img/gallery/20250521-x/11_t.jpg'],['/img/gallery/20250521-x/12.jpg','','/img/gallery/20250521-x/12_t.jpg'],['/img/gallery/20250521-x/13.jpg','','/img/gallery/20250521-x/13_t.jpg']]}; // 올린 글 뒤에 이어 붙일 사진(글 ID → 사진)
 var HIDE_PHOTOS=['fa7c533e05-p1.jpg']; // 화면에서 뺄 사진(파일명 일부)
 function loadPosts(){
   fetch('/api/posts',{cache:'no-cache'}).then(function(r){return r.json()}).then(function(d){
@@ -609,18 +609,19 @@ function loadPosts(){
       else if(p.type==='gallery'&&p.p&&(p.p=p.p.filter(function(x){return !HIDE_PHOTOS.some(function(h){return String(x.u).indexOf(h)>-1})})).length){
         var id='r'+p.id,nt=function(x){return String(x||'').replace(/^20\d\d(학년도)?\s*/,'').replace(/\s+/g,'')};
         var np=p.p.map(function(x){return [x.u,x.c||'',x.t||x.u]});
-        var ex=GAL.filter(function(a){return a.d===p.d&&nt(a.t)===nt(p.t)})[0];
+        var ex=GAL.filter(function(a){return a.d===p.d})[0]; // 날짜가 같으면 한 앨범으로 합친다
         if(ex){ // 같은 날짜·같은 제목 앨범이 있으면 기존 사진 뒤에 이어 붙인다(기존 것은 그대로)
           if(!ex.p0)ex.p0=ex.p.slice();
           var have={};ex.p.forEach(function(q){have[q[0]]=1});
           ex.p=ex.p.concat(np.filter(function(q){return !have[q[0]]}));
+          var tt=String(p.t||'').replace(/^20\d\d(학년도)?\s*/,'');if(tt.length>ex.t.length)ex.t=tt;
           return;
         }
         GAL.push({id:id,r:1,d:p.d,t:String(p.t||'').replace(/^20\d\d(학년도)?\s*/,''),h:/동문회\s*(?:가\s*)?주관/.test(String(p.s||''))||p.h==='동문회'?'동문회':p.h||(function(m){return m?m[1]+'대':''})(String(p.s||'').match(/(\d{1,2})\s*(?:기|대)\s*(?:학회)?\s*주관/)),p:p.p.map(function(x){return [x.u,x.c||'',x.t||x.u]})});
         if(p.s)NEWS.push({rid:p.id,d:p.d.replace(/\./g,'-'),t:'event',src:'학과 소식',title:p.t,sum:p.s,url:SITE+'?a='+id+'#/about'});
       }
     });
-    Object.keys(GAL_EXTRA).forEach(function(k){var a=GAL.filter(function(x){return x.id==='r'+k})[0];if(!a)return;var have={};a.p.forEach(function(q){have[q[0]]=1});a.p=a.p.concat(GAL_EXTRA[k].filter(function(q){return !have[q[0]]}))});
+    Object.keys(GAL_EXTRA).forEach(function(k){var a=GAL.filter(function(x){return x.d===k})[0];if(!a)return;var have={};a.p.forEach(function(q){have[q[0]]=1});a.p=a.p.concat(GAL_EXTRA[k].filter(function(q){return !have[q[0]]}))});
     CARE=care.concat(CARE);
     renderCare();renderGal();renderNews();
   }).catch(function(){});
