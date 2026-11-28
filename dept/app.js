@@ -419,9 +419,9 @@ var PROFS=[
  {n:"김광용",img:"img/prof/kim-gwangyong.jpg",lec:"지속가능경영",email:"resultant@naver.com"},
  {n:"김태경",img:"img/prof/kim-taekyung.jpg",lec:"문화컨텐츠마케팅",email:"sdkimch123@naver.com"},
  {n:"성상용",img:"img/prof/seong-sangyong.jpg",lec:"벤처창업론",email:"ssy1952@naver.com"},
- {n:"손유경",lec:"CRM개론",email:"son8027@khu.ac.kr"},
- {n:"송세영",lec:"사업계획서이론과실전",email:"ssy4743@naver.com"},
- {n:"신현주",lec:"경영정보시스템",email:"nayarexia@nate.com"},
+ {n:"손유경",img:"img/prof/son-yukyung.jpg",lec:"CRM개론",email:"son8027@khu.ac.kr"},
+ {n:"송세영",img:"img/prof/song-seyoung.jpg",lec:"사업계획서이론과실전",email:"ssy4743@naver.com"},
+ {n:"신현주",img:"img/prof/shin-hyunju.jpg",lec:"경영정보시스템",email:"nayarexia@nate.com"},
  {n:"안여령",lec:"오케스트라리더십",email:"manito92@gmail.com"},
  {n:"정권택",lec:"AI시대의인적자원관리",email:"seriojkt@gmail.com"}
 ];
