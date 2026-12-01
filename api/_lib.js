@@ -61,10 +61,17 @@ function verify(token) {
     return p;
   } catch (e) { return null; }
 }
-function newSession(info) {
-  return sign({ e: info.email, n: info.name, g: info.gen, r: info.role, adm: ADMINS.includes(info.email) ? 1 : 0, exp: Date.now() + SESSION_MS });
+function newSession(info, cm) {
+  return sign({ e: info.email, n: info.name, g: info.gen, r: info.role, adm: ADMINS.includes(info.email) ? 1 : 0, cm: cm ? 1 : 0, exp: Date.now() + SESSION_MS });
 }
+// 글·사진을 올리는 API용: 댓글 전용(cm) 세션은 받지 않는다
 function sessionFrom(req) {
+  const h = req.headers['authorization'] || '';
+  const p = verify(h.replace(/^Bearer\s+/i, ''));
+  return p && !p.cm ? p : null;
+}
+// 댓글 API용: 이메일 인증을 마친 원우면 모두 허용(댓글 전용 세션 포함)
+function commentSessionFrom(req) {
   const h = req.headers['authorization'] || '';
   return verify(h.replace(/^Bearer\s+/i, ''));
 }
@@ -115,4 +122,4 @@ function okUrl(u) { try { const x = new URL(String(u)); return (x.protocol === '
 function blobUrl(u) { const x = okUrl(u); return /^https:\/\/[a-z0-9-]+\.public\.blob\.vercel-storage\.com\//.test(x) ? x : ''; }
 function rid() { return crypto.randomBytes(5).toString('hex'); }
 
-module.exports = { genAtDate, ROSTER_API, ADMINS, currentGen, canPost, newSession, sessionFrom, verify, send, readBody, readJson, limited, rosterPost, rosterPublic, clean, cleanLong, okUrl, blobUrl, rid };
+module.exports = { genAtDate, ROSTER_API, ADMINS, currentGen, canPost, newSession, sessionFrom, commentSessionFrom, verify, send, readBody, readJson, limited, rosterPost, rosterPublic, clean, cleanLong, okUrl, blobUrl, rid };

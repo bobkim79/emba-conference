@@ -520,15 +520,17 @@ var CARE=[
  {k:"sad",gen:"24기",name:"박영준",t:"부친상",rows:[["故인","박상유님"],["발인","2026.08.02(일) 오전 11시"],["장소","쉴낙원 서울장례식장 VIP 1호실"]],note:"삼가 고인의 명복을 빕니다.",url:"https://www.wooribugo4.com/page/funeral/view.php?uri=P189TXpNMU5UTXkmX209MjgzMzAzNg==",cta:"모바일 부고장"},
  {k:"sad",gen:"22기",name:"김진선",t:"외조모상",rows:[["故인","황복례님 (외조모)"]],note:"삼가 고인의 명복을 빕니다.",url:"https://bugonara.com/funeral/view_v2/30107?ngt=1&mn_idx=256607",cta:"모바일 부고장"}
 ];
+function careKey(c){if(c.rid)return c.rid;var h=0,t=c.gen+c.name+c.t;for(var i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))>>>0;return 's'+h.toString(36)}
 function renderCare(){
   var box=$('#care');if(!box)return;
   box.innerHTML=CARE.map(function(c){
     var ok=c.k==='ok';
     return '<div class="cs '+c.k+'" tabindex="0">'+(ok?ICON_OK:ICON_SAD)+
       '<div class="cs-f"><span class="cs-tag">'+(ok?'축하':'근조')+'</span><div class="cs-n">'+esc(c.gen)+' '+esc(c.name)+'</div><div class="cs-t">'+esc(c.t)+'</div></div>'+
-      '<div class="cs-b"><h4>'+esc(c.gen)+' '+esc(c.name)+' '+esc(c.t)+'</h4>'+c.rows.map(function(r){return '<div><b>'+esc(r[0])+'</b>'+esc(r[1])+'</div>'}).join('')+'<div>'+esc(c.note)+'</div><a href="'+esc(c.url)+'" target="_blank" rel="noopener">'+esc(c.cta)+' ↗</a></div></div>';
+      '<div class="cs-b"><h4>'+esc(c.gen)+' '+esc(c.name)+' '+esc(c.t)+'</h4>'+c.rows.map(function(r){return '<div><b>'+esc(r[0])+'</b>'+esc(r[1])+'</div>'}).join('')+'<div>'+esc(c.note)+'</div><div class="cs-act">'+(c.url?'<a href="'+esc(c.url)+'" target="_blank" rel="noopener">'+esc(c.cta)+' ↗</a>':'')+'<button type="button" class="cm-b" data-k="'+careKey(c)+'" data-n="'+esc(c.gen+' '+c.name)+'">댓글</button></div></div></div>';
   }).join('');
-  $$('#care .cs').forEach(function(el){el.addEventListener('click',function(e){if(e.target.closest('a'))return;var was=el.classList.contains('open');$$('#care .cs.open').forEach(function(o){o.classList.remove('open')});if(!was)el.classList.add('open')})});
+  $$('#care .cs').forEach(function(el){el.addEventListener('click',function(e){if(e.target.closest('a,.cm-b'))return;var was=el.classList.contains('open');$$('#care .cs.open').forEach(function(o){o.classList.remove('open')});if(!was)el.classList.add('open')})});
+  if(window.EMBA_CM)EMBA_CM.paint();
 }
 renderCare();
 var GAL_SHOW=15;

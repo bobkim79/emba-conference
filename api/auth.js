@@ -29,9 +29,11 @@ module.exports = async (req, res) => {
         if (p && String(p.email || '').trim().toLowerCase() === email) { idx = i; break; }
       }
       const m = idx >= 0 ? pub[idx] : null;
-      if (!L.canPost(m, email)) return L.send(res, 200, { ok: false, error: 'not_allowed' });
+      // 댓글용 인증(scope=comment): 명단에 있는 원우이면 누구나 가능. 글·사진 올리기는 불가(cm 세션)
+      const cmOnly = b.scope === 'comment';
+      if (cmOnly ? !(m || L.ADMINS.includes(email)) : !L.canPost(m, email)) return L.send(res, 200, { ok: false, error: 'not_allowed' });
       const info = { email, name: (m && m.n) || '관리자', gen: (m && m.g) || '', role: (m && m.r) || '' };
-      return L.send(res, 200, { ok: true, token: L.newSession(info), name: info.name, gen: info.gen, role: info.role, admin: L.ADMINS.includes(email) });
+      return L.send(res, 200, { ok: true, token: L.newSession(info, cmOnly), name: info.name, gen: info.gen, role: info.role, admin: L.ADMINS.includes(email) });
     }
     return L.send(res, 400, { ok: false });
   } catch (e) {
