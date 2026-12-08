@@ -1,0 +1,309 @@
+'use strict';
+// 모의 IR 피칭데이: 모바일 모의투자 + 결과 발표 + 럭키드로우
+// 저장: Vercel Blob. 참여자 1명 = 파일 1개(덮어쓰기 금지 → 중복 투자 방지), 진행 상태 = state.json (관리자만 기록)
+// GET  /api/event?op=state            → 참석자용 진행 상태 (짧게 캐시)
+// POST /api/event {op:'join'|'vote'}  → 참석자 입장·투자 확정
+// GET  /api/event?op=admin            → 관리자용 상태 + 집계 (로그인 필요)
+// POST /api/event {op:…}              → 관리자 조작 (로그인 필요)
+const crypto = require('crypto');
+const { put, list, del } = require('@vercel/blob');
+const L = require('./_lib');
+
+const SECRET = process.env.SESSION_SECRET || '';
+const hm = s => crypto.createHmac('sha256', SECRET || 'emba-event').update(s).digest('hex');
+const NS = 'event/ir26-' + hm('event-ns').slice(0, 12) + '/';
+
+const AWARDS = [
+  { rank: 1, name: '유니콘상', prize: '100만원' },
+  { rank: 2, name: '스케일업상', prize: '50만원' },
+  { rank: 3, name: '라이징스타상', prize: '30만원' }
+];
+const PRIZES = [
+  { k: 'luck', name: '행운상', n: 7, desc: '5만원 상당 청운관 기념품', dur: 4000 },
+  { k: 'chance', name: '럭키찬스상', n: 1, desc: '20만원 상당 AI 스마트글라스', dur: 5000 },
+  { k: 'double', name: '더블찬스상', n: 1, desc: '30만원 상당 무선 이어폰', dur: 5000 },
+  { k: 'jackpot', name: '잭팟상', n: 1, desc: '50만원 상당 4K 스마트TV + 이동식 스탠드 세트', dur: 8000 }
+];
+const DEFAULT_TEAMS = [
+  { id: 't1', team: 'NEXT50', name: '김동언' },
+  { id: 't2', team: 'Railess', name: '김윤석' },
+  { id: 't3', team: 'ONE HAND MEDIA', name: '손소희' },
+  { id: 't4', team: 'TEAMPACK', name: '송현철' },
+  { id: 't5', team: '대용량 저당 탄산 음료', name: '조용철' },
+  { id: 't6', team: 'MALO', name: '김경수' }
+];
+// 전문투자자 코드 4개: 서버 비밀값에서 만들어 항상 같은 값이 나온다
+const CODES = [0, 1, 2, 3].map(i => String(1000 + (parseInt(hm('pro-code-' + i).slice(0, 8), 16) % 9000)));
+
+function defaultState() {
+  return { v: 1, phase: 'ready', teams: DEFAULT_TEAMS, budget: { gen: 300, pro: 1000 }, unit: 100, closeAt: 0, closedAt: 0, reveal: 0, lucky: {}, excluded: [] };
+}
+
+// ── 저장소 ───────────────────────────────────────────────
+const urls = new Map();
+async function findUrl(path) {
+  if (urls.has(path)) return urls.get(path);
+  const r = await list({ prefix: path, limit: 5 });
+  const b = r.blobs.find(x => x.pathname === path);
+  if (b) { urls.set(path, b.url); return b.url; }
+  return null;
+}
+async function getJson(path) {
+  const u = await findUrl(path);
+  if (!u) return null;
+  try {
+    const r = await fetch(u + '?t=' + Date.now(), { cache: 'no-store' });
+    if (!r.ok) { urls.delete(path); return null; }
+    return await r.json();
+  } catch (e) { return null; }
+}
+const putJson = (path, obj, over) => put(path, JSON.stringify(obj), { access: 'public', contentType: 'application/json', addRandomSuffix: false, allowOverwrite: !!over });
+
+let stC = null, stAt = 0;
+async function getState(fresh) {
+  if (!fresh && stC && Date.now() - stAt < 1500) return stC;
+  const s = await getJson(NS + 'state.json');
+  stC = Object.assign(defaultState(), s || {}); stAt = Date.now();
+  return stC;
+}
+async function saveState(s) {
+  const r = await putJson(NS + 'state.json', s, true);
+  if (r && r.url) urls.set(NS + 'state.json', r.url);
+  stC = s; stAt = Date.now();
+}
+
+const vcache = new Map();
+async function allVotes() {
+  const seen = new Set(), need = [];
+  let cursor;
+  do {
+    const r = await list({ prefix: NS + 'v/', limit: 1000, cursor });
+    for (const b of r.blobs) { seen.add(b.pathname); if (!vcache.has(b.pathname)) need.push(b); }
+    cursor = r.hasMore ? r.cursor : null;
+  } while (cursor);
+  for (let i = 0; i < need.length; i += 25) {
+    await Promise.all(need.slice(i, i + 25).map(async b => {
+      try {
+        const r = await fetch(b.url + '?t=' + Date.now(), { cache: 'no-store' });
+        if (r.ok) { const j = await r.json(); if (j && j.id && j.alloc) vcache.set(b.pathname, j); }
+      } catch (e) {}
+    }));
+  }
+  for (const k of [...vcache.keys()]) if (!seen.has(k)) vcache.delete(k);
+  return [...vcache.values()];
+}
+function validVotes(st, votes) {
+  const ids = new Set(st.teams.map(t => t.id));
+  return votes.filter(v => (!st.closedAt || v.at <= st.closedAt) && Object.keys(v.alloc).every(k => ids.has(k)));
+}
+function tally(st, votes) {
+  const totals = {}, cnts = {};
+  st.teams.forEach(t => { totals[t.id] = 0; cnts[t.id] = 0; });
+  let sum = 0, pro = 0;
+  for (const v of votes) {
+    if (v.role === 'pro') pro++;
+    for (const k in v.alloc) { const a = v.alloc[k] | 0; if (a > 0) { totals[k] += a; cnts[k]++; sum += a; } }
+  }
+  const rank = st.teams.map((t, i) => ({ id: t.id, i })).sort((a, b) => (totals[b.id] - totals[a.id]) || (cnts[b.id] - cnts[a.id]) || (a.i - b.i)).map(x => x.id);
+  const tie = rank.slice(0, 4).some((id, i, a) => i > 0 && totals[id] === totals[a[i - 1]] && totals[id] > 0);
+  return { count: votes.length, pro, sum, totals, cnts, rank, tie };
+}
+
+// ── 참석자 ───────────────────────────────────────────────
+function who(b) {
+  const name = L.clean(b.name, 20).replace(/\s+/g, '');
+  const gen = /^(\d{1,2})$/.test(String(b.gen)) ? String(parseInt(b.gen, 10)) : (b.gen === 'guest' ? 'guest' : '');
+  const p4 = String(b.p4 || '').replace(/\D/g, '');
+  if (name.length < 2 || !gen || (gen !== 'guest' && (+gen < 1 || +gen > 40)) || p4.length !== 4) return null;
+  const code = String(b.code || '').replace(/\D/g, '');
+  return { name, gen, p4, code, id: hm('id|' + name.toLowerCase() + '|' + gen + '|' + p4).slice(0, 24) };
+}
+const pubVote = v => ({ num: v.num, alloc: v.alloc, role: v.role, at: v.at });
+function pubState(st) {
+  const now = Date.now(), wins = [];
+  PRIZES.forEach(p => { const d = st.lucky[p.k]; if (d && d.showAt <= now) d.winners.forEach(w => wins.push({ num: w.num, prize: p.name, desc: p.desc })); });
+  return { ok: true, phase: st.phase, teams: st.teams, budget: st.budget, unit: st.unit, closeAt: st.closeAt, now, wins };
+}
+
+async function join(b, res) {
+  const w = who(b);
+  if (!w) return L.send(res, 400, { ok: false, error: 'bad_input' });
+  const st = await getState();
+  if (w.code && !CODES.includes(w.code)) return L.send(res, 200, { ok: false, error: 'bad_code' });
+  const v = await getJson(NS + 'v/' + w.id + '.json');
+  const role = v ? v.role : (w.code ? 'pro' : 'gen');
+  return L.send(res, 200, { ok: true, role, budget: st.budget[role], vote: v ? pubVote(v) : null, state: pubState(st) });
+}
+
+async function vote(b, res) {
+  const w = who(b);
+  if (!w) return L.send(res, 400, { ok: false, error: 'bad_input' });
+  const st = await getState();
+  const path = NS + 'v/' + w.id + '.json';
+  const old = await getJson(path);
+  if (old) return L.send(res, 200, { ok: true, dup: true, vote: pubVote(old) });
+  if (st.phase !== 'open') return L.send(res, 200, { ok: false, error: st.phase === 'ready' ? 'not_open' : 'closed' });
+  if (w.code && !CODES.includes(w.code)) return L.send(res, 200, { ok: false, error: 'bad_code' });
+  const role = w.code ? 'pro' : 'gen', budget = st.budget[role];
+  const ids = new Set(st.teams.map(t => t.id)), alloc = {};
+  let sum = 0;
+  for (const k in (b.alloc || {})) {
+    const a = Number(b.alloc[k]);
+    if (!ids.has(k) || !Number.isInteger(a) || a < 0 || a % st.unit) return L.send(res, 400, { ok: false, error: 'bad_alloc' });
+    if (a > 0) { alloc[k] = a; sum += a; }
+  }
+  if (sum !== budget) return L.send(res, 200, { ok: false, error: 'bad_sum' });
+  if (role === 'pro') {
+    try { await putJson(NS + 'j/' + w.code + '.json', { id: w.id, at: Date.now() }, false); }
+    catch (e) {
+      const j = await getJson(NS + 'j/' + w.code + '.json');
+      if (!j || j.id !== w.id) return L.send(res, 200, { ok: false, error: j ? 'code_used' : 'server' });
+    }
+  }
+  let num = 0;
+  for (let i = 0; i < 10 && !num; i++) {
+    const n = crypto.randomInt(100, 1000);
+    try { await putJson(NS + 'n/' + n + '.json', { id: w.id }, false); num = n; } catch (e) {}
+  }
+  if (!num) return L.send(res, 500, { ok: false, error: 'server' });
+  const v = { id: w.id, n: w.name, g: w.gen, p4: w.p4, role, alloc, num, at: Date.now() };
+  try { await putJson(path, v, false); }
+  catch (e) {
+    urls.delete(path);
+    const again = await getJson(path);
+    if (again) return L.send(res, 200, { ok: true, dup: true, vote: pubVote(again) });
+    return L.send(res, 500, { ok: false, error: 'server' });
+  }
+  return L.send(res, 200, { ok: true, vote: pubVote(v) });
+}
+
+// ── 관리자 ───────────────────────────────────────────────
+function adminFrom(req) {
+  const p = L.verify(String(req.headers['authorization'] || '').replace(/^Bearer\s+/i, ''));
+  return p && (p.adm || p.op) ? p : null;
+}
+function opToken() {
+  const body = Buffer.from(JSON.stringify({ op: 1, exp: Date.now() + 48 * 3600 * 1000 })).toString('base64url');
+  return body + '.' + crypto.createHmac('sha256', SECRET).update(body).digest('base64url');
+}
+function pick(pool, n) {
+  const a = pool.slice(), out = [];
+  while (a.length && out.length < n) out.push(a.splice(crypto.randomInt(0, a.length), 1)[0]);
+  return out;
+}
+const gLabel = g => g === 'guest' ? '외부' : g + '기';
+function luckyPool(st, votes) {
+  const used = new Set(st.excluded);
+  PRIZES.forEach(p => { const d = st.lucky[p.k]; if (d) d.winners.forEach(w => used.add(w.num)); });
+  return votes.filter(v => !used.has(v.num));
+}
+async function adminView(st, full) {
+  const votes = validVotes(st, await allVotes()), t = tally(st, votes);
+  const out = { ok: true, now: Date.now(), state: st, codes: CODES, awards: AWARDS, prizes: PRIZES, count: t.count, pro: t.pro, sum: t.sum, pool: luckyPool(st, votes).length };
+  if (st.phase !== 'ready' && st.phase !== 'open') Object.assign(out, { totals: t.totals, cnts: t.cnts, rank: t.rank, tie: t.tie });
+  if (full) out.voters = votes.sort((a, b) => a.at - b.at).map(v => ({ num: v.num, n: v.n, g: gLabel(v.g), p4: v.p4, role: v.role, at: v.at, alloc: v.alloc }));
+  return out;
+}
+
+async function adminPost(b, s, res) {
+  const st = Object.assign({}, await getState(true));
+  const now = Date.now(), op = b.op;
+  if (op === 'oplink') {
+    if (!s.adm) return L.send(res, 403, { ok: false, error: 'admin_only' });
+    return L.send(res, 200, { ok: true, token: opToken() });
+  }
+  if (op === 'setup') {
+    if (st.phase !== 'ready') return L.send(res, 200, { ok: false, error: 'started' });
+    const teams = (Array.isArray(b.teams) ? b.teams : []).map((t, i) => ({ id: 't' + (i + 1), team: L.clean(t.team, 40), name: L.clean(t.name, 20) })).filter(t => t.team).slice(0, 10);
+    if (teams.length < 2) return L.send(res, 200, { ok: false, error: 'teams' });
+    const g = parseInt(b.gen, 10), p = parseInt(b.pro, 10);
+    if (!(g > 0 && p > 0 && g % st.unit === 0 && p % st.unit === 0 && g <= 5000 && p <= 20000)) return L.send(res, 200, { ok: false, error: 'budget' });
+    st.teams = teams; st.budget = { gen: g, pro: p };
+  } else if (op === 'open') {
+    if (st.phase !== 'ready' && st.phase !== 'closed') return L.send(res, 200, { ok: false, error: 'phase' });
+    if (st.reveal > 0) return L.send(res, 200, { ok: false, error: 'revealed' });
+    st.phase = 'open'; st.closedAt = 0; st.closeAt = now + Math.min(60, Math.max(1, parseInt(b.min, 10) || 5)) * 60000;
+  } else if (op === 'extend') {
+    if (st.phase !== 'open') return L.send(res, 200, { ok: false, error: 'phase' });
+    st.closeAt = Math.max(st.closeAt, now) + 60000;
+  } else if (op === 'close') {
+    if (st.phase !== 'open') return L.send(res, 200, { ok: false, error: 'phase' });
+    st.phase = 'closed'; st.closedAt = now;
+  } else if (op === 'result') {
+    if (st.phase !== 'closed' && st.phase !== 'lucky') return L.send(res, 200, { ok: false, error: 'phase' });
+    st.phase = 'result';
+  } else if (op === 'reveal') {
+    if (st.phase !== 'result') return L.send(res, 200, { ok: false, error: 'phase' });
+    st.reveal = Math.min(4, st.reveal + 1);
+  } else if (op === 'unreveal') {
+    if (st.phase !== 'result') return L.send(res, 200, { ok: false, error: 'phase' });
+    st.reveal = Math.max(0, st.reveal - 1);
+  } else if (op === 'lucky') {
+    if (st.phase !== 'result' && st.phase !== 'closed') return L.send(res, 200, { ok: false, error: 'phase' });
+    st.phase = 'lucky';
+  } else if (op === 'draw' || op === 'redraw') {
+    if (st.phase !== 'lucky') return L.send(res, 200, { ok: false, error: 'phase' });
+    const p = PRIZES.find(x => x.k === b.k);
+    if (!p) return L.send(res, 400, { ok: false });
+    const votes = validVotes(st, await allVotes());
+    st.lucky = Object.assign({}, st.lucky); st.excluded = st.excluded.slice();
+    const mk = v => ({ num: v.num, n: v.n, g: gLabel(v.g) });
+    if (op === 'draw') {
+      if (!st.lucky[p.k]) {
+        const w = pick(luckyPool(st, votes), p.n).map(mk);
+        if (!w.length) return L.send(res, 200, { ok: false, error: 'empty_pool' });
+        st.lucky[p.k] = { winners: w, at: now, showAt: now + p.dur };
+      }
+    } else {
+      const d = st.lucky[p.k], num = parseInt(b.num, 10);
+      const i = d ? d.winners.findIndex(w => w.num === num) : -1;
+      if (i < 0) return L.send(res, 400, { ok: false });
+      st.excluded.push(num);
+      const w = pick(luckyPool(st, votes), 1).map(mk);
+      if (!w.length) return L.send(res, 200, { ok: false, error: 'empty_pool' });
+      const ws = d.winners.slice(); ws[i] = Object.assign(w[0], { re: 1 });
+      st.lucky[p.k] = { winners: ws, at: d.at, showAt: now + 3500, reAt: now, reNum: w[0].num };
+    }
+  } else if (op === 'reset') {
+    if (b.confirm !== '초기화') return L.send(res, 200, { ok: false, error: 'confirm' });
+    let cursor;
+    do {
+      const r = await list({ prefix: NS, limit: 1000, cursor });
+      const u = r.blobs.filter(x => x.pathname !== NS + 'state.json').map(x => x.url);
+      if (u.length) await del(u);
+      cursor = r.hasMore ? r.cursor : null;
+    } while (cursor);
+    vcache.clear(); urls.clear();
+    const keep = { teams: st.teams, budget: st.budget };
+    await saveState(Object.assign(defaultState(), b.keep === false ? {} : keep));
+    return L.send(res, 200, await adminView(await getState(true), false));
+  } else return L.send(res, 400, { ok: false, error: 'op' });
+  await saveState(st);
+  return L.send(res, 200, await adminView(st, false));
+}
+
+module.exports = async (req, res) => {
+  try {
+    const u = new URL(req.url, 'http://x');
+    if (req.method === 'GET') {
+      const op = u.searchParams.get('op');
+      if (op === 'state') return L.send(res, 200, pubState(await getState()), 'public, s-maxage=2, stale-while-revalidate=4');
+      if (op === 'admin') {
+        if (!adminFrom(req)) return L.send(res, 401, { ok: false, error: 'login' });
+        return L.send(res, 200, await adminView(await getState(true), u.searchParams.get('full') === '1'));
+      }
+      return L.send(res, 400, { ok: false });
+    }
+    if (req.method !== 'POST') return L.send(res, 405, { ok: false });
+    const b = await L.readJson(req, 16 * 1024);
+    if (b.op === 'join' || b.op === 'vote') {
+      // 행사장은 같은 와이파이(같은 IP)를 쓰므로 한도를 넉넉히 둔다
+      const ip = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() || 'ip';
+      if (L.limited('ev:' + ip, 1500, 10 * 60 * 1000)) return L.send(res, 429, { ok: false, error: 'too_many' });
+      return b.op === 'join' ? join(b, res) : vote(b, res);
+    }
+    const s = adminFrom(req);
+    if (!s) return L.send(res, 401, { ok: false, error: 'login' });
+    return adminPost(b, s, res);
+  } catch (e) { console.error('event', e && e.message); return L.send(res, 500, { ok: false, error: 'server' }); }
+};
