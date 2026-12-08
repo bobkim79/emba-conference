@@ -176,7 +176,7 @@
       if (me && !me.vote && st.budget && st.budget[me.role] !== me.budget) { me.budget = st.budget[me.role]; alloc = {}; save(); before = ''; }
       var after = st.phase + '|' + st.closeAt + '|' + (st.wins || []).length + '|' + st.teams.length;
       if (before !== after) render();
-    }).catch(function () {}).then(function () { pollT = setTimeout(poll, me && me.vote ? 8000 : 4000); });
+    }).catch(function () {}).then(function () { pollT = setTimeout(poll, me && me.vote ? 10000 : st && st.phase === 'open' ? 4000 : 7000); });
   }
   document.addEventListener('visibilitychange', function () { if (!document.hidden) poll(); });
 

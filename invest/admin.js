@@ -71,7 +71,7 @@
       if (take(d)) { $('#ctl').hidden = false; paint(); }
       else if (first && d._s !== 401) toast('상태를 불러오지 못했습니다. 잠시 후 다시 시도합니다.');
     }).catch(function () {}).then(function () {
-      if (token) pollT = setTimeout(refresh, D && D.state.phase === 'open' ? 2000 : 4000);
+      if (token) pollT = setTimeout(refresh, !D ? 4000 : D.state.phase === 'open' ? 2000 : D.state.phase === 'ready' ? 10000 : 5000);
     });
   }
   function act(body, btn, label) {
@@ -233,7 +233,7 @@
   function controls() {
     var s = D.state, p = s.phase, label = '', ex = '';
     info.innerHTML = (D.listed ? '명단 ' + D.listed + '명 · ' : '') + '참여 <b>' + D.count + '명</b> (전문투자자 ' + D.pro + '명) · 총 <b>' + won(D.sum) + '만원</b> · 추첨 대상 <b>' + D.pool + '명</b>' + (D.tie ? ' · <b style="color:#FFD27A">동점이 있습니다. 순위를 확인해 주세요</b>' : '');
-    if (p === 'ready') label = '투자 시작 (5분)';
+    if (p === 'ready') label = '투자 시작 (10분)';
     else if (p === 'open') { label = armed ? '한 번 더 누르면 마감됩니다' : '투자 마감'; ex = '<button class="cb" type="button" data-x="extend">시간 +1분</button>'; }
     else if (p === 'closed') { label = '결과 발표 화면으로'; ex = '<button class="cb" type="button" data-x="reopen">투자 다시 열기</button>'; }
     else if (p === 'result') {
@@ -255,7 +255,7 @@
     if (!D || busy) return;
     ac();
     var s = D.state, p = s.phase;
-    if (p === 'ready') act({ op: 'open', min: 5 }, bMain, '여는 중…');
+    if (p === 'ready') act({ op: 'open', min: 10 }, bMain, '여는 중…');
     else if (p === 'open') {
       if (!armed) { armed = setTimeout(function () { armed = 0; controls(); }, 4000); controls(); return; }
       clearTimeout(armed); armed = 0; act({ op: 'close' }, bMain, '마감하는 중…');
