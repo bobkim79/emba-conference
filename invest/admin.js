@@ -132,7 +132,7 @@
   function qrBlock(small) {
     var s = D.state;
     return '<div class="qr-row"><div class="qr"' + (small ? ' style="width:min(24vh,20vw)"' : '') + '><img src="/invest/qr.svg" alt="모의투자 접속 QR 코드"></div><div class="qr-side"><div class="url">e-mba.io/invest</div>' +
-      (small ? '' : '<ul class="steps"><li>1. 휴대폰 카메라로 <b>QR 코드</b>를 비춥니다</li><li>2. 이름·기수를 입력하고 입장합니다</li><li>3. 발표가 끝나면 <b>' + won(s.budget.gen) + '만원</b>을 원하는 팀에 투자합니다</li><li>4. 투자하신 분께 <b>럭키드로우 추첨번호</b>가 나옵니다</li></ul>') + '</div></div>';
+      (small ? '' : '<ul class="steps"><li>1. 휴대폰 카메라로 <b>QR 코드</b>를 비춥니다</li><li>2. 이름과 휴대폰 뒷번호 4자리를 입력합니다</li><li>3. 발표가 끝나면 <b>' + won(s.budget.gen) + '만원</b>을 원하는 팀에 투자합니다</li><li>4. 투자하신 분께 <b>럭키드로우 추첨번호</b>가 나옵니다</li></ul>') + '</div></div>';
   }
   function podium(rev) {
     var h = '<div class="podium">';
@@ -156,7 +156,7 @@
   }
   function winnersHtml(d, one) {
     return '<div class="winners' + (one ? ' one' : '') + '">' + d.winners.map(function (w) {
-      return '<div class="wn"><div class="no">' + w.num + '</div><div class="nm"><small>' + esc(w.g) + '</small>' + esc(w.n) + '</div></div>';
+      return '<div class="wn"><div class="no">' + w.num + '</div><div class="nm">' + esc(w.n) + '</div></div>';
     }).join('') + '</div>';
   }
   function viewHtml() {
@@ -174,7 +174,7 @@
     if (lk >= D.prizes.length) {
       return '<div class="s-kicker">LUCKY DRAW</div><h1 class="s-title" style="font-size:clamp(32px,4.4vw,72px)">당첨을 축하드립니다</h1><div class="sum">' + D.prizes.map(function (z) {
         var d = s.lucky[z.k];
-        return '<div><b>' + esc(z.name) + '</b><span>' + (d ? d.winners.map(function (w) { return esc(w.g + ' ' + w.n) + ' (' + w.num + ')'; }).join(', ') : '추첨 전') + '</span></div>';
+        return '<div><b>' + esc(z.name) + '</b><span>' + (d ? d.winners.map(function (w) { return esc(w.n) + ' (' + w.num + ')'; }).join(', ') : '추첨 전') + '</span></div>';
       }).join('') + '</div>';
     }
     var z = D.prizes[lk], d = s.lucky[z.k], head = '<div class="s-kicker">LUCKY DRAW</div><div class="prize">' + esc(z.name) + '</div><p class="pdesc">' + esc(z.desc) + (z.n > 1 ? ' · ' + z.n + '명' : '') + '</p>';
@@ -232,7 +232,7 @@
   // ── 조작 버튼 ──────────────────────────────────────────
   function controls() {
     var s = D.state, p = s.phase, label = '', ex = '';
-    info.innerHTML = '참여 <b>' + D.count + '명</b> (전문투자자 ' + D.pro + '명) · 총 <b>' + won(D.sum) + '만원</b> · 추첨 대상 <b>' + D.pool + '명</b>' + (D.tie ? ' · <b style="color:#FFD27A">동점이 있습니다. 순위를 확인해 주세요</b>' : '');
+    info.innerHTML = (D.listed ? '명단 ' + D.listed + '명 · ' : '') + '참여 <b>' + D.count + '명</b> (전문투자자 ' + D.pro + '명) · 총 <b>' + won(D.sum) + '만원</b> · 추첨 대상 <b>' + D.pool + '명</b>' + (D.tie ? ' · <b style="color:#FFD27A">동점이 있습니다. 순위를 확인해 주세요</b>' : '');
     if (p === 'ready') label = '투자 시작 (5분)';
     else if (p === 'open') { label = armed ? '한 번 더 누르면 마감됩니다' : '투자 마감'; ex = '<button class="cb" type="button" data-x="extend">시간 +1분</button>'; }
     else if (p === 'closed') { label = '결과 발표 화면으로'; ex = '<button class="cb" type="button" data-x="reopen">투자 다시 열기</button>'; }
@@ -282,7 +282,7 @@
   function redrawPanel() {
     var z = D.prizes[lk], d = D.state.lucky[z.k]; if (!d) return;
     layer.innerHTML = '<div class="panel" id="pn"><div class="in"><h2>' + esc(z.name) + ' 재추첨</h2><p>자리에 없는 당첨자를 고르면 그 번호는 제외하고 다시 한 명을 뽑습니다. 되돌릴 수 없습니다.</p>' +
-      d.winners.map(function (w) { return '<div><button class="pb line" type="button" data-n="' + w.num + '">' + w.num + '번 ' + esc(w.g + ' ' + w.n) + ' 대신 다시 뽑기</button></div>'; }).join('') +
+      d.winners.map(function (w) { return '<div><button class="pb line" type="button" data-n="' + w.num + '">' + w.num + '번 ' + esc(w.n) + ' 대신 다시 뽑기</button></div>'; }).join('') +
       '<div><button class="pb" type="button" data-close>닫기</button></div></div></div>';
     $('#pn').onclick = function (e) {
       if (e.target.id === 'pn' || e.target.hasAttribute('data-close')) { layer.innerHTML = ''; return; }
@@ -300,6 +300,8 @@
       '<div class="g2"><label><span>일반 참석자 투자금(만원)</span><input id="sG" inputmode="numeric" value="' + s.budget.gen + '"' + (lock ? ' disabled' : '') + '></label>' +
       '<label><span>전문투자자 투자금(만원)</span><input id="sP" inputmode="numeric" value="' + s.budget.pro + '"' + (lock ? ' disabled' : '') + '></label></div>' +
       '<button class="pb" type="button" id="sSave"' + (lock ? ' disabled' : '') + '>저장</button>' +
+      '<h3>참석자 명단 (등록 ' + (D.listed || 0) + '명)</h3><p>명단을 등록하면 <b>이름과 휴대폰 뒷번호 4자리가 일치하는 사람만</b> 참여할 수 있습니다. 비워서 저장하면 누구나 참여할 수 있습니다. 한 줄에 한 명씩 「이름, 전화번호」로 적습니다(엑셀에서 이름·전화번호 두 칸을 복사해 붙여도 됩니다). 행사 중에도 추가할 수 있습니다.</p>' +
+      '<textarea id="sL" placeholder="홍길동, 010-1234-5678"></textarea><button class="pb" type="button" id="sLSave">명단 저장</button> <button class="pb line" type="button" id="sLLoad">등록된 명단 불러오기</button><div id="sLOut"></div>' +
       '<h3>전문투자자 코드 (1인 1코드)</h3><p>전문투자자 네 분께 하나씩 알려 드립니다. 입장 화면의 「전문투자자 코드가 있으신가요?」에 입력합니다.</p><div class="codes">' + D.codes.map(function (c) { return '<b>' + c + '</b>'; }).join('') + '</div>' +
       '<h3>운영자 링크</h3><p>다른 노트북에서 로그인 없이 이 화면을 열 수 있는 링크입니다(48시간 유효). 진행 담당자에게만 전달하세요.</p><button class="pb line" type="button" id="sOp">운영자 링크 만들기</button><div id="sOpOut"></div>' +
       '<h3>참여자 명단</h3><button class="pb line" type="button" id="sV">명단 불러오기</button> <button class="pb line" type="button" id="sCsv" hidden>엑셀용 파일 받기</button><div id="sVOut"></div>' +
@@ -313,6 +315,22 @@
       var teams = $('#sT').value.split('\n').map(function (l) { var a = l.split('|'); return { team: (a[0] || '').trim(), name: (a[1] || '').trim() }; }).filter(function (t) { return t.team; });
       act({ op: 'setup', teams: teams, gen: $('#sG').value, pro: $('#sP').value }, this, '저장하는 중…').then(function (d) { if (d) { toast('저장했습니다.', true); vkey = ''; paint(); } });
     };
+    $('#sLLoad').onclick = function () {
+      var b = this; b.disabled = true; b.textContent = '불러오는 중…';
+      call('POST', { op: 'rosterget' }).then(function (d) {
+        b.disabled = false; b.textContent = '등록된 명단 불러오기';
+        if (!d.ok) return toast('명단을 불러오지 못했습니다.');
+        $('#sL').value = (d.allow || []).map(function (k) { return k.replace('|', ', '); }).join('\n');
+        $('#sLOut').innerHTML = '<p>등록된 ' + (d.allow || []).length + '명을 불러왔습니다. 전화번호는 뒷번호 4자리만 저장됩니다.</p>';
+      }).catch(function () { b.disabled = false; b.textContent = '등록된 명단 불러오기'; toast('연결이 원활하지 않습니다.'); });
+    };
+    $('#sLSave').onclick = function () {
+      act({ op: 'roster', text: $('#sL').value }, this, '저장하는 중…').then(function (d) {
+        if (!d) return;
+        toast(d.saved ? d.saved + '명을 등록했습니다.' : '명단을 비웠습니다. 누구나 참여할 수 있습니다.', true);
+        $('#sLOut').innerHTML = (d.bad && d.bad.length ? '<p class="msg">읽지 못한 줄 ' + d.bad.length + '개: ' + d.bad.map(esc).join(' / ') + '</p>' : '') + '<p>현재 등록 ' + d.saved + '명</p>';
+      });
+    };
     $('#sOp').onclick = function () {
       act({ op: 'oplink' }, this, '만드는 중…').then(function (d) {
         if (d && d.token) $('#sOpOut').innerHTML = '<input readonly value="' + esc(location.origin + '/invest/admin#k=' + d.token) + '" style="margin-top:8px">';
@@ -325,12 +343,12 @@
         b.disabled = false; b.textContent = '명단 새로 불러오기';
         if (!d.ok) return toast('명단을 불러오지 못했습니다.');
         voters = d.voters || []; $('#sCsv').hidden = !voters.length;
-        $('#sVOut').innerHTML = voters.length ? '<table class="vt"><tr><th>번호</th><th>기수</th><th>이름</th><th>뒷번호</th><th>구분</th></tr>' + voters.map(function (v) { return '<tr><td class="num">' + v.num + '</td><td>' + esc(v.g) + '</td><td>' + esc(v.n) + '</td><td class="num">' + esc(v.p4) + '</td><td>' + (v.role === 'pro' ? '전문' : '일반') + '</td></tr>'; }).join('') + '</table>' : '<p>아직 참여자가 없습니다.</p>';
+        $('#sVOut').innerHTML = voters.length ? '<table class="vt"><tr><th>번호</th><th>이름</th><th>뒷번호</th><th>구분</th></tr>' + voters.map(function (v) { return '<tr><td class="num">' + v.num + '</td><td>' + esc(v.n) + '</td><td class="num">' + esc(v.p4) + '</td><td>' + (v.role === 'pro' ? '전문' : '일반') + '</td></tr>'; }).join('') + '</table>' : '<p>아직 참여자가 없습니다.</p>';
       }).catch(function () { b.disabled = false; b.textContent = '명단 불러오기'; toast('연결이 원활하지 않습니다.'); });
     };
     $('#sCsv').onclick = function () {
-      var rows = [['추첨번호', '기수', '이름', '휴대폰뒷번호', '구분', '투자시각'].concat(D.state.teams.map(function (t) { return t.team; }))];
-      voters.forEach(function (v) { rows.push([v.num, v.g, v.n, v.p4, v.role === 'pro' ? '전문투자자' : '일반', new Date(v.at).toLocaleString('ko-KR')].concat(D.state.teams.map(function (t) { return v.alloc[t.id] || 0; }))); });
+      var rows = [['추첨번호', '이름', '휴대폰뒷번호', '구분', '투자시각'].concat(D.state.teams.map(function (t) { return t.team; }))];
+      voters.forEach(function (v) { rows.push([v.num, v.n, v.p4, v.role === 'pro' ? '전문투자자' : '일반', new Date(v.at).toLocaleString('ko-KR')].concat(D.state.teams.map(function (t) { return v.alloc[t.id] || 0; }))); });
       var csv = '﻿' + rows.map(function (r) { return r.map(function (c) { return '"' + String(c).replace(/"/g, '""') + '"'; }).join(','); }).join('\r\n');
       var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = '모의투자_참여자.csv'; a.click();
     };

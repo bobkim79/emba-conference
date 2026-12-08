@@ -3,20 +3,28 @@
   'use strict';
   var API = '/api/event', KEY = 'emba_invest_v1';
   var app = document.getElementById('app');
-  var me = load(), st = null, alloc = {}, skew = 0, busy = false, sheet = null, timer = null, pollT = null;
+  var DEMO = /[?&]demo=1/.test(location.search);
+  var me = DEMO ? null : load(), st = null, alloc = {}, skew = 0, busy = false, sheet = null, timer = null, pollT = null;
 
   function load() { try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { return null; } }
-  function save() { try { localStorage.setItem(KEY, JSON.stringify(me)); } catch (e) {} }
+  function save() { if (DEMO) return; try { localStorage.setItem(KEY, JSON.stringify(me)); } catch (e) {} }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function won(n) { return Number(n).toLocaleString('ko-KR'); }
-  function gl(g) { return g === 'guest' ? '외부 참석자' : g + '기'; }
   function api(method, body) {
+    if (DEMO && body) return demoApi(body);
     return fetch(method === 'GET' ? API + '?op=state' : API, {
       method: method, headers: body ? { 'Content-Type': 'application/json' } : {}, body: body ? JSON.stringify(body) : undefined, cache: 'no-store'
     }).then(function (r) { return r.json(); });
   }
+  // 체험 모드(/invest?demo=1): 서버에 아무것도 저장하지 않고 화면만 미리 본다
+  function demoApi(b) {
+    var s = JSON.parse(JSON.stringify(st || {})); s.ok = true; s.phase = 'open'; s.now = Date.now(); s.closeAt = s.closeAt > Date.now() ? s.closeAt : Date.now() + 5 * 60000; s.wins = [];
+    if (b.op === 'join') return Promise.resolve({ ok: true, role: b.code ? 'pro' : 'gen', budget: s.budget[b.code ? 'pro' : 'gen'], vote: null, state: s });
+    return new Promise(function (r) { setTimeout(function () { r({ ok: true, vote: { num: 777, alloc: b.alloc, role: 'gen', at: Date.now() } }); }, 700); });
+  }
   var ERR = {
-    bad_input: '이름, 기수, 휴대폰 뒷번호 4자리를 확인해 주세요.',
+    bad_input: '이름과 휴대폰 뒷번호 4자리를 확인해 주세요.',
+    not_listed: '참석자 명단에서 찾지 못했습니다. 신청하신 이름과 휴대폰 뒷번호를 확인하시고, 계속 안 되면 진행요원에게 말씀해 주세요.',
     bad_code: '전문투자자 코드가 맞지 않습니다. 코드가 없으면 비워 두세요.',
     code_used: '이미 사용된 전문투자자 코드입니다. 진행요원에게 문의해 주세요.',
     not_open: '아직 투자 시작 전입니다. 잠시만 기다려 주세요.',
@@ -42,22 +50,18 @@
     else if (!st || st.phase === 'ready') h = viewWait();
     else if (st.phase === 'open') h = viewInvest();
     else h = viewClosed();
-    app.innerHTML = h;
+    app.innerHTML = (DEMO ? '<p class="msg" style="margin:0 0 12px">체험 화면입니다. 여기서 누른 내용은 저장되지 않습니다.</p>' : '') + h;
     tick();
   }
   function whoBar() {
-    return '<div class="who"><span><b>' + esc(gl(me.gen)) + ' ' + esc(me.name) + '</b> 님' + (me.role === 'pro' ? ' · 전문투자자' : '') + '</span>' +
+    return '<div class="who"><span><b>' + esc(me.name) + '</b> 님' + (me.role === 'pro' ? ' · 전문투자자' : '') + '</span>' +
       (me.vote ? '' : '<button class="link" data-a="logout" type="button">정보 수정</button>') + '</div>';
   }
   function viewJoin() {
-    var o = '<option value="">선택</option>';
-    for (var i = 27; i >= 1; i--) o += '<option value="' + i + '">' + i + '기</option>';
-    o += '<option value="guest">외부 참석자 (EMBA 원우 아님)</option>';
     return '<form class="card" id="joinF" novalidate>' +
       '<p class="lead">오늘은 여러분 모두가 <b>투자자</b>입니다. 발표를 듣고 마음에 드는 팀에 가상 투자금을 나눠 주세요. 투자에 참여하신 분께는 <b>럭키드로우 추첨번호</b>가 나옵니다.</p>' +
       '<label class="f"><span>이름</span><input name="name" autocomplete="name" maxlength="20" placeholder="홍길동" required></label>' +
-      '<label class="f"><span>기수</span><select name="gen" required>' + o + '</select></label>' +
-      '<label class="f"><span>휴대폰 뒷번호 4자리</span><input name="p4" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="1234" required><em>본인 확인과 당첨 확인에만 씁니다.</em></label>' +
+      '<label class="f"><span>휴대폰 뒷번호 4자리</span><input name="p4" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="1234" required><em>참가 신청 때 적은 번호의 뒷자리입니다. 본인 확인과 당첨 확인에만 씁니다.</em></label>' +
       '<div id="codeBox" hidden><label class="f"><span>전문투자자 코드</span><input name="code" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="안내받은 4자리"></label></div>' +
       '<button class="link" type="button" data-a="code">전문투자자 코드가 있으신가요?</button>' +
       '<div id="err"></div>' +
@@ -119,14 +123,14 @@
   // ── 동작 ───────────────────────────────────────────────
   function doJoin(f) {
     if (busy) return;
-    var b = { op: 'join', name: f.name.value, gen: f.gen.value, p4: f.p4.value, code: f.code ? f.code.value : '' };
-    if (b.name.replace(/\s/g, '').length < 2 || !b.gen || !/^\d{4}$/.test(b.p4)) return msg('err', ERR.bad_input);
+    var b = { op: 'join', name: f.name.value, p4: f.p4.value, code: f.code ? f.code.value : '' };
+    if (b.name.replace(/\s/g, '').length < 2 || !/^\d{4}$/.test(b.p4)) return msg('err', ERR.bad_input);
     var btn = document.getElementById('joinB');
     setBusy(btn, true, '확인하는 중…');
     api('POST', b).then(function (d) {
       setBusy(btn, false, '입장하기');
       if (!d.ok) return msg('err', errText(d));
-      me = { name: b.name.replace(/\s/g, ''), gen: b.gen, p4: b.p4, code: d.role === 'pro' ? String(b.code).replace(/\D/g, '') : '', role: d.role, budget: d.budget, vote: d.vote };
+      me = { name: b.name.replace(/\s/g, ''), p4: b.p4, code: d.role === 'pro' ? String(b.code).replace(/\D/g, '') : '', role: d.role, budget: d.budget, vote: d.vote };
       setState(d.state); if (me.vote) me.teams = st.teams;
       save(); alloc = {}; render();
     }).catch(function () { setBusy(btn, false, '입장하기'); msg('err', errText()); });
@@ -135,7 +139,7 @@
     if (busy) return;
     var btn = document.getElementById('voteB');
     setBusy(btn, true, '확정하는 중…');
-    api('POST', { op: 'vote', name: me.name, gen: me.gen, p4: me.p4, code: me.code, alloc: alloc }).then(function (d) {
+    api('POST', { op: 'vote', name: me.name, p4: me.p4, code: me.code, alloc: alloc }).then(function (d) {
       setBusy(btn, false, '확정하기');
       if (!d.ok) { msg('serr', errText(d)); if (d.error === 'closed' || d.error === 'not_open') { closeSheet(); poll(); } return; }
       me.vote = d.vote; me.teams = st.teams; save(); closeSheet(); render(); window.scrollTo(0, 0);
@@ -164,6 +168,7 @@
     clearTimeout(pollT);
     if (document.hidden) { pollT = setTimeout(poll, 4000); return; }
     api('GET').then(function (d) {
+      if (DEMO) { if (!st) { setState(d); render(); } return; }
       var before = st ? st.phase + '|' + st.closeAt + '|' + (st.wins || []).length + '|' + st.teams.length : '';
       setState(d);
       // 관리자가 초기화했으면 예전 투자 기록을 지운다 (리허설 → 본행사)
@@ -177,9 +182,9 @@
 
   // 이미 투자한 사람이 다시 들어오면 서버 기록을 다시 확인한다
   if (me) {
-    api('POST', { op: 'join', name: me.name, gen: me.gen, p4: me.p4, code: me.code }).then(function (d) {
+    api('POST', { op: 'join', name: me.name, p4: me.p4, code: me.code }).then(function (d) {
       if (d.ok) { me.role = d.role; me.budget = d.budget; me.vote = d.vote; setState(d.state); if (me.vote) me.teams = st.teams; save(); }
-      else if (d.error === 'bad_code' || d.error === 'bad_input') { me = null; }
+      else if (d.error === 'bad_code' || d.error === 'bad_input' || d.error === 'not_listed') { me = null; }
       render(); poll();
     }).catch(function () { render(); poll(); });
   } else { render(); poll(); }

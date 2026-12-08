@@ -1,6 +1,6 @@
 'use strict';
 // 모의 IR 피칭데이: 모바일 모의투자 + 결과 발표 + 럭키드로우
-// 저장: Vercel Blob. 참여자 1명 = 파일 1개(덮어쓰기 금지 → 중복 투자 방지), 진행 상태 = state.json (관리자만 기록)
+// 저장: Vercel Blob. 참여자 1명 = 파일 1개(덮어쓰기 금지 → 중복 투자 방지), 진행 상태 = s/<시각>.json (관리자만 기록, 매번 새 파일)
 // GET  /api/event?op=state            → 참석자용 진행 상태 (짧게 캐시)
 // POST /api/event {op:'join'|'vote'}  → 참석자 입장·투자 확정
 // GET  /api/event?op=admin            → 관리자용 상태 + 집계 (로그인 필요)
@@ -36,7 +36,7 @@ const DEFAULT_TEAMS = [
 const CODES = [0, 1, 2, 3].map(i => String(1000 + (parseInt(hm('pro-code-' + i).slice(0, 8), 16) % 9000)));
 
 function defaultState() {
-  return { v: 1, phase: 'ready', teams: DEFAULT_TEAMS, budget: { gen: 300, pro: 1000 }, unit: 100, closeAt: 0, closedAt: 0, reveal: 0, lucky: {}, excluded: [] };
+  return { v: 1, phase: 'ready', teams: DEFAULT_TEAMS, budget: { gen: 300, pro: 1000 }, unit: 100, closeAt: 0, closedAt: 0, reveal: 0, lucky: {}, excluded: [], allow: [] };
 }
 
 // ── 저장소 ───────────────────────────────────────────────
@@ -59,17 +59,34 @@ async function getJson(path) {
 }
 const putJson = (path, obj, over) => put(path, JSON.stringify(obj), { access: 'public', contentType: 'application/json', addRandomSuffix: false, allowOverwrite: !!over });
 
-let stC = null, stAt = 0;
+// 진행 상태는 저장할 때마다 새 파일로 쓴다(덮어쓰지 않음). 덮어쓴 파일은 캐시 때문에 최대 1분간 옛 내용이 읽힐 수 있어서다.
+let stC = null, stAt = 0, stPath = '';
 async function getState(fresh) {
-  if (!fresh && stC && Date.now() - stAt < 1500) return stC;
-  const s = await getJson(NS + 'state.json');
-  stC = Object.assign(defaultState(), s || {}); stAt = Date.now();
+  if (!fresh && stC && Date.now() - stAt < 3000) return stC;
+  const r = await list({ prefix: NS + 's/', limit: 1000 });
+  const last = r.blobs.map(b => b).sort((a, b) => (a.pathname < b.pathname ? 1 : -1))[0];
+  if (!last) { stC = defaultState(); stPath = ''; stAt = Date.now(); return stC; }
+  if (last.pathname !== stPath || !stC) {
+    let j = null;
+    for (let i = 0; i < 3 && !j; i++) {
+      try { const f = await fetch(last.url, { cache: 'no-store' }); if (f.ok) j = await f.json(); } catch (e) {}
+      if (!j) await new Promise(z => setTimeout(z, 250));
+    }
+    if (!j) { if (stC) return stC; throw new Error('state_read'); }
+    stC = Object.assign(defaultState(), j); stPath = last.pathname;
+  }
+  stAt = Date.now();
   return stC;
 }
 async function saveState(s) {
-  const r = await putJson(NS + 'state.json', s, true);
-  if (r && r.url) urls.set(NS + 'state.json', r.url);
-  stC = s; stAt = Date.now();
+  const path = NS + 's/' + String(Date.now()).padStart(15, '0') + '-' + L.rid() + '.json';
+  await putJson(path, s, false);
+  stC = s; stAt = Date.now(); stPath = path;
+  try {
+    const r = await list({ prefix: NS + 's/', limit: 1000 });
+    const old = r.blobs.sort((a, b) => (a.pathname < b.pathname ? 1 : -1)).slice(3).map(b => b.url);
+    if (old.length) await del(old);
+  } catch (e) {}
 }
 
 const vcache = new Map();
@@ -110,25 +127,28 @@ function tally(st, votes) {
 }
 
 // ── 참석자 ───────────────────────────────────────────────
+const nameKey = n => String(n || '').replace(/\s+/g, '').toLowerCase();
 function who(b) {
   const name = L.clean(b.name, 20).replace(/\s+/g, '');
-  const gen = /^(\d{1,2})$/.test(String(b.gen)) ? String(parseInt(b.gen, 10)) : (b.gen === 'guest' ? 'guest' : '');
   const p4 = String(b.p4 || '').replace(/\D/g, '');
-  if (name.length < 2 || !gen || (gen !== 'guest' && (+gen < 1 || +gen > 40)) || p4.length !== 4) return null;
+  if (name.length < 2 || p4.length !== 4) return null;
   const code = String(b.code || '').replace(/\D/g, '');
-  return { name, gen, p4, code, id: hm('id|' + name.toLowerCase() + '|' + gen + '|' + p4).slice(0, 24) };
+  return { name, p4, code, key: nameKey(name) + '|' + p4, id: hm('id|' + nameKey(name) + '|' + p4).slice(0, 24) };
 }
+// 참석자 명단이 등록돼 있으면 이름 + 휴대폰 뒷번호가 일치하는 사람만 참여할 수 있다
+const listed = (st, w) => !st.allow || !st.allow.length || st.allow.includes(w.key);
 const pubVote = v => ({ num: v.num, alloc: v.alloc, role: v.role, at: v.at });
 function pubState(st) {
   const now = Date.now(), wins = [];
   PRIZES.forEach(p => { const d = st.lucky[p.k]; if (d && d.showAt <= now) d.winners.forEach(w => wins.push({ num: w.num, prize: p.name, desc: p.desc })); });
-  return { ok: true, phase: st.phase, teams: st.teams, budget: st.budget, unit: st.unit, closeAt: st.closeAt, now, wins };
+  return { ok: true, phase: st.phase, teams: st.teams, budget: st.budget, unit: st.unit, closeAt: st.closeAt, now, wins, gate: !!(st.allow && st.allow.length) };
 }
 
 async function join(b, res) {
   const w = who(b);
   if (!w) return L.send(res, 400, { ok: false, error: 'bad_input' });
   const st = await getState();
+  if (!listed(st, w)) return L.send(res, 200, { ok: false, error: 'not_listed' });
   if (w.code && !CODES.includes(w.code)) return L.send(res, 200, { ok: false, error: 'bad_code' });
   const v = await getJson(NS + 'v/' + w.id + '.json');
   const role = v ? v.role : (w.code ? 'pro' : 'gen');
@@ -142,6 +162,7 @@ async function vote(b, res) {
   const path = NS + 'v/' + w.id + '.json';
   const old = await getJson(path);
   if (old) return L.send(res, 200, { ok: true, dup: true, vote: pubVote(old) });
+  if (!listed(st, w)) return L.send(res, 200, { ok: false, error: 'not_listed' });
   if (st.phase !== 'open') return L.send(res, 200, { ok: false, error: st.phase === 'ready' ? 'not_open' : 'closed' });
   if (w.code && !CODES.includes(w.code)) return L.send(res, 200, { ok: false, error: 'bad_code' });
   const role = w.code ? 'pro' : 'gen', budget = st.budget[role];
@@ -166,7 +187,7 @@ async function vote(b, res) {
     try { await putJson(NS + 'n/' + n + '.json', { id: w.id }, false); num = n; } catch (e) {}
   }
   if (!num) return L.send(res, 500, { ok: false, error: 'server' });
-  const v = { id: w.id, n: w.name, g: w.gen, p4: w.p4, role, alloc, num, at: Date.now() };
+  const v = { id: w.id, n: w.name, p4: w.p4, role, alloc, num, at: Date.now() };
   try { await putJson(path, v, false); }
   catch (e) {
     urls.delete(path);
@@ -191,7 +212,6 @@ function pick(pool, n) {
   while (a.length && out.length < n) out.push(a.splice(crypto.randomInt(0, a.length), 1)[0]);
   return out;
 }
-const gLabel = g => g === 'guest' ? '외부' : g + '기';
 function luckyPool(st, votes) {
   const used = new Set(st.excluded);
   PRIZES.forEach(p => { const d = st.lucky[p.k]; if (d) d.winners.forEach(w => used.add(w.num)); });
@@ -199,9 +219,10 @@ function luckyPool(st, votes) {
 }
 async function adminView(st, full) {
   const votes = validVotes(st, await allVotes()), t = tally(st, votes);
-  const out = { ok: true, now: Date.now(), state: st, codes: CODES, awards: AWARDS, prizes: PRIZES, count: t.count, pro: t.pro, sum: t.sum, pool: luckyPool(st, votes).length };
+  const out = { ok: true, now: Date.now(), state: st, codes: CODES, awards: AWARDS, prizes: PRIZES, count: t.count, pro: t.pro, sum: t.sum, pool: luckyPool(st, votes).length, listed: (st.allow || []).length };
+  out.state = Object.assign({}, st, { allow: undefined });
   if (st.phase !== 'ready' && st.phase !== 'open') Object.assign(out, { totals: t.totals, cnts: t.cnts, rank: t.rank, tie: t.tie });
-  if (full) out.voters = votes.sort((a, b) => a.at - b.at).map(v => ({ num: v.num, n: v.n, g: gLabel(v.g), p4: v.p4, role: v.role, at: v.at, alloc: v.alloc }));
+  if (full) out.voters = votes.sort((a, b) => a.at - b.at).map(v => ({ num: v.num, n: v.n, p4: v.p4, role: v.role, at: v.at, alloc: v.alloc }));
   return out;
 }
 
@@ -211,6 +232,26 @@ async function adminPost(b, s, res) {
   if (op === 'oplink') {
     if (!s.adm) return L.send(res, 403, { ok: false, error: 'admin_only' });
     return L.send(res, 200, { ok: true, token: opToken() });
+  }
+  if (op === 'roster' || op === 'rosterget') {
+    if (op === 'rosterget') return L.send(res, 200, { ok: true, allow: st.allow || [] });
+    // 한 줄에 한 명: 이름과 전화번호(또는 뒷번호 4자리). 쉼표·탭·공백 어느 것으로 나눠도 된다
+    const seen = new Set(), bad = [];
+    String(b.text || '').split(/\r?\n/).forEach(line => {
+      line = line.trim(); if (!line) return;
+      const i = line.search(/\d/);
+      const name = nameKey(L.clean((i < 0 ? line : line.slice(0, i)).split(/[,|\t]/)[0], 40));
+      const rest = i < 0 ? '' : line.slice(i);
+      // 전화번호처럼 보이는 숫자 묶음(8자리 이상) 중 마지막 것의 뒷 4자리, 없으면 4자리 숫자
+      const runs = (rest.match(/\d[\d\s\-.)]{6,}\d/g) || []).map(x => x.replace(/\D/g, '')).filter(x => x.length >= 8);
+      const m4 = rest.match(/(?:^|\D)(\d{4})(?:\D|$)/);
+      const p4 = runs.length ? runs[runs.length - 1].slice(-4) : (m4 ? m4[1] : '');
+      if (name.length >= 2 && p4) seen.add(name + '|' + p4); else bad.push(line.slice(0, 30));
+    });
+    if (seen.size > 2000) return L.send(res, 200, { ok: false, error: 'too_many' });
+    st.allow = [...seen];
+    await saveState(st);
+    return L.send(res, 200, Object.assign(await adminView(st, false), { saved: st.allow.length, bad: bad.slice(0, 20) }));
   }
   if (op === 'setup') {
     if (st.phase !== 'ready') return L.send(res, 200, { ok: false, error: 'started' });
@@ -247,7 +288,7 @@ async function adminPost(b, s, res) {
     if (!p) return L.send(res, 400, { ok: false });
     const votes = validVotes(st, await allVotes());
     st.lucky = Object.assign({}, st.lucky); st.excluded = st.excluded.slice();
-    const mk = v => ({ num: v.num, n: v.n, g: gLabel(v.g) });
+    const mk = v => ({ num: v.num, n: v.n });
     if (op === 'draw') {
       if (!st.lucky[p.k]) {
         const w = pick(luckyPool(st, votes), p.n).map(mk);
@@ -269,12 +310,12 @@ async function adminPost(b, s, res) {
     let cursor;
     do {
       const r = await list({ prefix: NS, limit: 1000, cursor });
-      const u = r.blobs.filter(x => x.pathname !== NS + 'state.json').map(x => x.url);
+      const u = r.blobs.map(x => x.url);
       if (u.length) await del(u);
       cursor = r.hasMore ? r.cursor : null;
     } while (cursor);
-    vcache.clear(); urls.clear();
-    const keep = { teams: st.teams, budget: st.budget };
+    vcache.clear(); urls.clear(); stC = null; stPath = '';
+    const keep = { teams: st.teams, budget: st.budget, allow: st.allow || [] };
     await saveState(Object.assign(defaultState(), b.keep === false ? {} : keep));
     return L.send(res, 200, await adminView(await getState(true), false));
   } else return L.send(res, 400, { ok: false, error: 'op' });
@@ -287,7 +328,7 @@ module.exports = async (req, res) => {
     const u = new URL(req.url, 'http://x');
     if (req.method === 'GET') {
       const op = u.searchParams.get('op');
-      if (op === 'state') return L.send(res, 200, pubState(await getState()), 'public, s-maxage=2, stale-while-revalidate=4');
+      if (op === 'state') return L.send(res, 200, pubState(await getState()), 'public, s-maxage=3, stale-while-revalidate=3');
       if (op === 'admin') {
         if (!adminFrom(req)) return L.send(res, 401, { ok: false, error: 'login' });
         return L.send(res, 200, await adminView(await getState(true), u.searchParams.get('full') === '1'));
