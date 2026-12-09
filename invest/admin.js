@@ -177,7 +177,7 @@
         return '<div><b>' + esc(z.name) + '</b><span>' + (d ? d.winners.map(function (w) { return esc(w.n) + ' (' + w.num + ')'; }).join(', ') : '추첨 전') + '</span></div>';
       }).join('') + '</div>';
     }
-    var z = D.prizes[lk], d = s.lucky[z.k], head = '<div class="s-kicker">LUCKY DRAW</div><div class="prize">' + esc(z.name) + '</div><p class="pdesc">' + esc(z.desc) + (z.n > 1 ? ' · ' + z.n + '명' : '') + '</p>';
+    var z = D.prizes[lk], d = s.lucky[z.k], head = '<div class="s-kicker">LUCKY DRAW</div><div class="prize">' + esc(z.name) + '</div><p class="pdesc">' + esc([z.desc, z.n + '명'].filter(Boolean).join(' · ')) + '</p>';
     if (!d) return head + '<p class="s-sub" style="margin-top:5vh">모의투자에 참여하신 <b>' + D.pool + '분</b> 가운데 추첨합니다</p>';
     if (d.showAt > now()) return head + '<div class="roll" id="roll">000</div>';
     return head + winnersHtml(d, z.n === 1);
