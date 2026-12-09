@@ -28,7 +28,7 @@ const DEFAULT_TEAMS = [
   { id: 't1', team: 'NEXT50', name: '김동언' },
   { id: 't2', team: 'Railess', name: '김윤석' },
   { id: 't3', team: 'ONE HAND MEDIA', name: '손소희' },
-  { id: 't4', team: 'TEAMPACK', name: '송현철' },
+  { id: 't4', team: 'TEAMPACK', name: '송현철', out: true },
   { id: 't5', team: '대용량 저당 탄산 음료', name: '조용철' },
   { id: 't6', team: 'MALO', name: '김경수' }
 ];
@@ -74,6 +74,8 @@ async function getState(fresh) {
     }
     if (!j) { if (stC) return stC; throw new Error('state_read'); }
     stC = Object.assign(defaultState(), j); stPath = last.pathname;
+    // 기권 표시가 없던 저장본: 팀팩(송현철)은 불참(기권)
+    stC.teams = (stC.teams || []).map(t => t.out === undefined && t.team === 'TEAMPACK' ? Object.assign({}, t, { out: true }) : t);
   }
   stAt = Date.now();
   return stC;
@@ -121,8 +123,11 @@ function tally(st, votes) {
     if (v.role === 'pro') pro++;
     for (const k in v.alloc) { const a = v.alloc[k] | 0; if (a > 0) { totals[k] += a; cnts[k]++; sum += a; } }
   }
-  const rank = st.teams.map((t, i) => ({ id: t.id, i })).sort((a, b) => (totals[b.id] - totals[a.id]) || (cnts[b.id] - cnts[a.id]) || (a.i - b.i)).map(x => x.id);
-  const tie = rank.slice(0, 4).some((id, i, a) => i > 0 && totals[id] === totals[a[i - 1]] && totals[id] > 0);
+  const byRank = (a, b) => (totals[b.id] - totals[a.id]) || (cnts[b.id] - cnts[a.id]) || (a.i - b.i);
+  const all = st.teams.map((t, i) => ({ id: t.id, i, out: !!t.out }));
+  // 기권 팀은 순위에서 제외하고 맨 아래에 둔다
+  const rank = all.filter(x => !x.out).sort(byRank).concat(all.filter(x => x.out)).map(x => x.id);
+  const tie = rank.filter(id => !st.teams.find(t => t.id === id).out).slice(0, 4).some((id, i, a) => i > 0 && totals[id] === totals[a[i - 1]] && totals[id] > 0);
   return { count: votes.length, pro, sum, totals, cnts, rank, tie };
 }
 
@@ -166,7 +171,7 @@ async function vote(b, res) {
   if (st.phase !== 'open') return L.send(res, 200, { ok: false, error: st.phase === 'ready' ? 'not_open' : 'closed' });
   if (w.code && !CODES.includes(w.code)) return L.send(res, 200, { ok: false, error: 'bad_code' });
   const role = w.code ? 'pro' : 'gen', budget = st.budget[role];
-  const ids = new Set(st.teams.map(t => t.id)), alloc = {};
+  const ids = new Set(st.teams.filter(t => !t.out).map(t => t.id)), alloc = {};
   let sum = 0;
   for (const k in (b.alloc || {})) {
     const a = Number(b.alloc[k]);
@@ -255,8 +260,8 @@ async function adminPost(b, s, res) {
   }
   if (op === 'setup') {
     if (st.phase !== 'ready') return L.send(res, 200, { ok: false, error: 'started' });
-    const teams = (Array.isArray(b.teams) ? b.teams : []).map((t, i) => ({ id: 't' + (i + 1), team: L.clean(t.team, 40), name: L.clean(t.name, 20) })).filter(t => t.team).slice(0, 10);
-    if (teams.length < 2) return L.send(res, 200, { ok: false, error: 'teams' });
+    const teams = (Array.isArray(b.teams) ? b.teams : []).map((t, i) => ({ id: 't' + (i + 1), team: L.clean(t.team, 40), name: L.clean(t.name, 20), out: !!t.out })).filter(t => t.team).slice(0, 10);
+    if (teams.filter(t => !t.out).length < 3) return L.send(res, 200, { ok: false, error: 'teams' });
     const g = parseInt(b.gen, 10), p = parseInt(b.pro, 10);
     if (!(g > 0 && p > 0 && g % st.unit === 0 && p % st.unit === 0 && g <= 5000 && p <= 20000)) return L.send(res, 200, { ok: false, error: 'budget' });
     st.teams = teams; st.budget = { gen: g, pro: p };

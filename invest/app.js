@@ -76,6 +76,7 @@
     var r = remain(), rows = '';
     st.teams.forEach(function (t) {
       var a = alloc[t.id] || 0;
+      if (t.out) { rows += '<div class="team out"><div class="t"><b>' + esc(t.team) + '</b><small>' + esc(t.name) + '</small></div><div class="a">기권</div></div>'; return; }
       rows += '<div class="team' + (a ? ' on' : '') + '"><div class="t"><b>' + esc(t.team) + '</b><small>' + esc(t.name) + '</small></div>' +
         '<button class="pm" type="button" data-a="minus" data-id="' + t.id + '" aria-label="' + esc(t.team) + ' 투자금 줄이기"' + (a ? '' : ' disabled') + '>−</button>' +
         '<div class="a">' + won(a) + '<i>만원</i></div>' +

@@ -86,7 +86,7 @@
       paint(); return d;
     }).catch(function () { busy = false; if (btn) { btn.disabled = false; btn.innerHTML = old; } toast('연결이 원활하지 않습니다. 다시 눌러 주세요.'); paint(); return false; });
   }
-  var ERR = { phase: '지금 단계에서는 할 수 없는 동작입니다.', started: '투자가 시작된 뒤에는 팀과 금액을 바꿀 수 없습니다. 초기화 후 변경해 주세요.', teams: '팀을 2개 이상 입력해 주세요.', budget: '투자금은 100만원 단위로 입력해 주세요.', empty_pool: '추첨할 수 있는 참여자가 없습니다.', confirm: "'초기화'를 정확히 입력해 주세요.", admin_only: '관리자 계정으로만 만들 수 있습니다.', revealed: '결과를 공개한 뒤에는 다시 열 수 없습니다.' };
+  var ERR = { phase: '지금 단계에서는 할 수 없는 동작입니다.', started: '투자가 시작된 뒤에는 팀과 금액을 바꿀 수 없습니다. 초기화 후 변경해 주세요.', teams: '기권을 제외하고 팀을 3개 이상 입력해 주세요.', budget: '투자금은 100만원 단위로 입력해 주세요.', empty_pool: '추첨할 수 있는 참여자가 없습니다.', confirm: "'초기화'를 정확히 입력해 주세요.", admin_only: '관리자 계정으로만 만들 수 있습니다.', revealed: '결과를 공개한 뒤에는 다시 열 수 없습니다.' };
   function toast(t, ok) {
     clearTimeout(toastT); var o = $('.toast'); if (o) o.remove();
     var e = document.createElement('div'); e.className = 'toast' + (ok ? ' ok' : ''); e.setAttribute('role', 'status'); e.textContent = t;
@@ -145,10 +145,11 @@
     return h + '</div>';
   }
   function board() {
-    var max = Math.max.apply(null, D.rank.map(function (id) { return D.totals[id]; }).concat([1]));
+    var max = Math.max.apply(null, D.rank.filter(function (id) { return !team(id).out; }).map(function (id) { return D.totals[id]; }).concat([1]));
     var h = '<div class="board">';
     D.rank.forEach(function (id, i) {
       var t = team(id);
+      if (t.out) { h += '<div class="brow out"><div class="rk">-</div><div class="tm">' + esc(t.team) + '<small>' + esc(t.name) + ' 대표</small></div><div class="bw"></div><div class="am">기권</div></div>'; return; }
       h += '<div class="brow"><div class="rk">' + (i + 1) + '</div><div class="tm">' + esc(t.team) + '<small>' + esc(t.name) + ' 대표 · 투자자 ' + D.cnts[id] + '명</small></div>' +
         '<div class="bw"><i data-w="' + (D.totals[id] / max * 100) + '"></i></div><div class="am">' + won(D.totals[id]) + '<i>만원</i></div></div>';
     });
@@ -295,8 +296,8 @@
   $('#bSet').onclick = function () {
     var s = D.state, lock = s.phase !== 'ready';
     layer.innerHTML = '<div class="panel" id="pn"><div class="in"><h2>설정</h2><p>참석자 접속 주소: <b>e-mba.io/invest</b></p>' +
-      '<h3>발표팀과 투자금</h3><p>한 줄에 한 팀씩 「팀명 | 대표자」 형식으로 적습니다.' + (lock ? ' 투자가 시작된 뒤에는 바꿀 수 없습니다.' : '') + '</p>' +
-      '<textarea id="sT"' + (lock ? ' disabled' : '') + '>' + esc(s.teams.map(function (t) { return t.team + ' | ' + t.name; }).join('\n')) + '</textarea>' +
+      '<h3>발표팀과 투자금</h3><p>한 줄에 한 팀씩 「팀명 | 대표자」 형식으로 적습니다. 불참한 팀은 줄 끝에 「| 기권」을 붙입니다.' + (lock ? ' 투자가 시작된 뒤에는 바꿀 수 없습니다.' : '') + '</p>' +
+      '<textarea id="sT"' + (lock ? ' disabled' : '') + '>' + esc(s.teams.map(function (t) { return t.team + ' | ' + t.name + (t.out ? ' | 기권' : ''); }).join('\n')) + '</textarea>' +
       '<div class="g2"><label><span>일반 참석자 투자금(만원)</span><input id="sG" inputmode="numeric" value="' + s.budget.gen + '"' + (lock ? ' disabled' : '') + '></label>' +
       '<label><span>전문투자자 투자금(만원)</span><input id="sP" inputmode="numeric" value="' + s.budget.pro + '"' + (lock ? ' disabled' : '') + '></label></div>' +
       '<button class="pb" type="button" id="sSave"' + (lock ? ' disabled' : '') + '>저장</button>' +
@@ -312,7 +313,7 @@
     var voters = [];
     $('#pn').onclick = function (e) { if (e.target.id === 'pn' || e.target.hasAttribute('data-close')) layer.innerHTML = ''; };
     $('#sSave').onclick = function () {
-      var teams = $('#sT').value.split('\n').map(function (l) { var a = l.split('|'); return { team: (a[0] || '').trim(), name: (a[1] || '').trim() }; }).filter(function (t) { return t.team; });
+      var teams = $('#sT').value.split('\n').map(function (l) { var a = l.split('|'); return { team: (a[0] || '').trim(), name: (a[1] || '').trim(), out: /기권|불참/.test(a[2] || '') }; }).filter(function (t) { return t.team; });
       act({ op: 'setup', teams: teams, gen: $('#sG').value, pro: $('#sP').value }, this, '저장하는 중…').then(function (d) { if (d) { toast('저장했습니다.', true); vkey = ''; paint(); } });
     };
     $('#sLLoad').onclick = function () {

@@ -60,6 +60,8 @@ button,input,select{font-family:inherit}
 .team .t small{font-size:15px;color:var(--mute)}
 .team .a{font:800 22px var(--en);font-variant-numeric:tabular-nums;min-width:74px;text-align:center;color:var(--ink)}
 .team .a i{font:600 14px var(--kr);font-style:normal}
+.team.out{background:#F2F2F2;border-style:dashed}.team.out .t b,.team.out .t small{color:#8A8A8A}.team.out .a{font:800 18px var(--kr);color:#8A8A8A}
+.brow.out{opacity:.55}.brow.out .rk,.brow.out .am{color:#F3DDE0;font-size:.9em}
 .pm{width:52px;height:52px;flex:none;border-radius:50%;border:1.5px solid var(--ma);background:#fff;color:var(--ma);font:700 28px/1 var(--en);cursor:pointer}
 .pm.plus{background:var(--ma);color:#fff}
 .pm[disabled]{border-color:#D5D5D5;background:#F1F1F1;color:#B5B5B5;cursor:not-allowed}
