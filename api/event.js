@@ -19,10 +19,10 @@ const AWARDS = [
   { rank: 3, name: '라이징스타상', prize: '30만원' }
 ];
 const PRIZES = [
-  { k: 'luck', name: '행운상', n: 7, desc: '5만원 상당 청운관 기념품', dur: 4000 },
-  { k: 'chance', name: '럭키찬스상', n: 1, desc: '20만원 상당 AI 스마트글라스', dur: 5000 },
-  { k: 'double', name: '더블찬스상', n: 1, desc: '30만원 상당 무선 이어폰', dur: 5000 },
-  { k: 'jackpot', name: '잭팟상', n: 1, desc: '50만원 상당 4K 스마트TV + 이동식 스탠드 세트', dur: 8000 }
+  { k: 'luck', name: '행운상', n: 7, desc: '청운관 경희대 물품 5만원 상당', dur: 4000 },
+  { k: 'chance', name: '럭키찬스상', n: 1, desc: '20만원 상당', dur: 5000 },
+  { k: 'double', name: '더블찬스상', n: 1, desc: '30만원 상당', dur: 5000 },
+  { k: 'jackpot', name: '잭팟상', n: 1, desc: '50만원 상당', dur: 8000 }
 ];
 const DEFAULT_TEAMS = [
   { id: 't1', team: 'NEXT50', name: '김동언' },
