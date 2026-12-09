@@ -92,9 +92,9 @@ document.addEventListener('click',function(e){
 var CONF={vis:101,visMax:101,irMax:7,start:new Date(2026,11,12,14,0,0)};
 var IRTEAMS=[
  {team:"TEAMPACK",name:"송현철",desc:"TEAMPACK은 IR 피칭데이 발표팀으로 확정된 팀입니다. 사업 소개는 발표 자료가 확정되면 업데이트합니다."},
- {team:"로봇앤컴",name:"이경일",desc:"로봇앤컴은 병·의원에 특화된 IT 솔루션과 헬스케어 플랫폼을 제공하는 기업"},
+ {team:"로봇컴",name:"이경일",desc:"로봇컴 주식회사는 음성AI 플랫폼과 Medical SI 사업을 하는 기업"},
  {team:"대용량 저당 탄산 음료",name:"조용철",desc:"대용량 저당 탄산 음료는 '저녁 7시 이후의 삶을 위한 음료'를 내세운 아이템입니다. 사업 소개는 발표 자료가 확정되면 업데이트합니다."},
- {team:"MALO",name:"김경수",desc:"MALO는 IR 피칭데이 발표팀으로 확정된 팀입니다. 사업 소개는 발표 자료가 확정되면 업데이트합니다."},
+ {team:"MaloWEB",name:"김경수",desc:"MaloWEB은 우리 엄마도 말 한마디로 만들 수 있는 쉬운 웹사이트 제작 서비스"},
  {team:"Railess",name:"김윤석",desc:"Railess는 IR 피칭데이 발표팀으로 확정된 팀입니다. 사업 소개는 발표 자료가 확정되면 업데이트합니다."},
  {team:"NEXT50",name:"김동언",desc:"NEXT50은 50대의 경력과 생활 조건을 AI로 분석해 3가지 미래 역할과 90일 실행계획을 제안하는 세컨드 커리어 전환 서비스"},
  {team:"ONE HAND MEDIA",name:"손소희",desc:"ONE HAND MEDIA는 IR 피칭데이 발표팀으로 확정된 팀입니다. 사업 소개는 발표 자료가 확정되면 업데이트합니다."}
