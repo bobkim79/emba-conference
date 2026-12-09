@@ -344,12 +344,12 @@
         b.disabled = false; b.textContent = '명단 새로 불러오기';
         if (!d.ok) return toast('명단을 불러오지 못했습니다.');
         voters = d.voters || []; $('#sCsv').hidden = !voters.length;
-        $('#sVOut').innerHTML = voters.length ? '<table class="vt"><tr><th>번호</th><th>이름</th><th>뒷번호</th><th>구분</th></tr>' + voters.map(function (v) { return '<tr><td class="num">' + v.num + '</td><td>' + esc(v.n) + '</td><td class="num">' + esc(v.p4) + '</td><td>' + (v.role === 'pro' ? '전문' : '일반') + '</td></tr>'; }).join('') + '</table>' : '<p>아직 참여자가 없습니다.</p>';
+        $('#sVOut').innerHTML = voters.length ? '<table class="vt"><tr><th>번호</th><th>이름</th><th>뒷번호</th><th>구분</th><th>응원 메시지</th></tr>' + voters.map(function (v) { return '<tr><td class="num">' + v.num + '</td><td>' + esc(v.n) + '</td><td class="num">' + esc(v.p4) + '</td><td>' + (v.role === 'pro' ? '전문' : '일반') + '</td><td>' + Object.keys(v.cm || {}).map(function (k) { return esc(team(k).team) + ': ' + esc(v.cm[k]); }).join('<br>') + '</td></tr>'; }).join('') + '</table>' : '<p>아직 참여자가 없습니다.</p>';
       }).catch(function () { b.disabled = false; b.textContent = '명단 불러오기'; toast('연결이 원활하지 않습니다.'); });
     };
     $('#sCsv').onclick = function () {
-      var rows = [['추첨번호', '이름', '휴대폰뒷번호', '구분', '투자시각'].concat(D.state.teams.map(function (t) { return t.team; }))];
-      voters.forEach(function (v) { rows.push([v.num, v.n, v.p4, v.role === 'pro' ? '전문투자자' : '일반', new Date(v.at).toLocaleString('ko-KR')].concat(D.state.teams.map(function (t) { return v.alloc[t.id] || 0; }))); });
+      var rows = [['추첨번호', '이름', '휴대폰뒷번호', '구분', '투자시각'].concat(D.state.teams.map(function (t) { return t.team; })).concat(['응원메시지'])];
+      voters.forEach(function (v) { rows.push([v.num, v.n, v.p4, v.role === 'pro' ? '전문투자자' : '일반', new Date(v.at).toLocaleString('ko-KR')].concat(D.state.teams.map(function (t) { return v.alloc[t.id] || 0; })).concat([Object.keys(v.cm || {}).map(function (k) { return team(k).team + ': ' + v.cm[k]; }).join(' / ')])); });
       var csv = '﻿' + rows.map(function (r) { return r.map(function (c) { return '"' + String(c).replace(/"/g, '""') + '"'; }).join(','); }).join('\r\n');
       var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = '모의투자_참여자.csv'; a.click();
     };

@@ -4,7 +4,7 @@
   var API = '/api/event', KEY = 'emba_invest_v1';
   var app = document.getElementById('app');
   var DEMO = /[?&]demo=1/.test(location.search);
-  var me = DEMO ? null : load(), st = null, alloc = {}, skew = 0, busy = false, sheet = null, timer = null, pollT = null;
+  var me = DEMO ? null : load(), st = null, alloc = {}, skew = 0, busy = false, sheet = null, cmt = {}, timer = null, pollT = null;
 
   function load() { try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { return null; } }
   function save() { if (DEMO) return; try { localStorage.setItem(KEY, JSON.stringify(me)); } catch (e) {} }
@@ -20,7 +20,7 @@
   function demoApi(b) {
     var s = JSON.parse(JSON.stringify(st || {})); s.ok = true; s.phase = 'open'; s.now = Date.now(); s.closeAt = s.closeAt > Date.now() ? s.closeAt : Date.now() + 5 * 60000; s.wins = [];
     if (b.op === 'join') return Promise.resolve({ ok: true, role: b.code ? 'pro' : 'gen', budget: s.budget[b.code ? 'pro' : 'gen'], vote: null, state: s });
-    return new Promise(function (r) { setTimeout(function () { r({ ok: true, vote: { num: 777, alloc: b.alloc, role: 'gen', at: Date.now() } }); }, 700); });
+    return new Promise(function (r) { setTimeout(function () { r({ ok: true, vote: { num: 777, alloc: b.alloc, cm: b.cm, role: 'gen', at: Date.now() } }); }, 700); });
   }
   var ERR = {
     bad_input: '이름과 휴대폰 뒷번호 4자리를 확인해 주세요.',
@@ -31,6 +31,7 @@
     closed: '투자가 마감되었습니다.',
     bad_sum: '투자금을 남김없이 모두 배분해 주세요.',
     bad_alloc: '투자 금액을 다시 확인해 주세요.',
+    need_comment: '투자한 팀마다 응원 한마디나 선택한 이유를 적어 주세요.',
     too_many: '요청이 많습니다. 잠시 후 다시 눌러 주세요.',
     server: '일시적인 오류입니다. 다시 한 번 눌러 주세요.'
   };
@@ -94,7 +95,7 @@
   function viewDone() {
     var v = me.vote, li = '', win = '';
     var teams = (st && st.teams) || me.teams || [];
-    teams.forEach(function (t) { if (v.alloc[t.id]) li += '<li><span>' + esc(t.team) + '</span><b>' + won(v.alloc[t.id]) + '만원</b></li>'; });
+    teams.forEach(function (t) { if (v.alloc[t.id]) li += '<li><span>' + esc(t.team) + '</span><b>' + won(v.alloc[t.id]) + '만원</b>' + (v.cm && v.cm[t.id] ? '<em>' + esc(v.cm[t.id]) + '</em>' : '') + '</li>'; });
     ((st && st.wins) || []).forEach(function (w) { if (w.num === v.num) win = '<div class="win"><b>축하합니다! ' + esc(w.prize) + ' 당첨</b>' + esc(w.desc) + '<br>앞으로 나와 주세요.</div>'; });
     return whoBar() + '<div class="ticket"><small>LUCKY DRAW NUMBER</small><div class="n">' + v.num + '</div>' +
       '<p>럭키드로우 추첨번호입니다.<br>행사 마지막에 추첨하니 끝까지 함께해 주세요.</p></div>' + win +
@@ -103,15 +104,18 @@
   }
   function showSheet() {
     var li = '';
-    st.teams.forEach(function (t) { if (alloc[t.id]) li += '<li><span>' + esc(t.team) + '</span><b>' + won(alloc[t.id]) + '만원</b></li>'; });
+    st.teams.forEach(function (t) {
+      if (alloc[t.id]) li += '<li class="cmli"><div class="cmh"><span>' + esc(t.team) + '</span><b>' + won(alloc[t.id]) + '만원</b></div>' +
+        '<input class="cm" type="text" maxlength="100" data-id="' + t.id + '" autocomplete="off" placeholder="응원 한마디나 선택한 이유" value="' + esc(cmt[t.id] || '') + '"></li>';
+    });
     sheet = document.createElement('div');
     sheet.className = 'sheet'; sheet.setAttribute('role', 'dialog'); sheet.setAttribute('aria-modal', 'true');
-    sheet.innerHTML = '<div class="box"><h3>이대로 투자할까요?</h3><ul>' + li + '</ul>' +
+    sheet.innerHTML = '<div class="box"><h3>이대로 투자할까요?</h3><p class="cmhelp">투자한 팀마다 <b>응원 한마디나 선택한 이유</b>를 적어 주세요. 적으셔야 럭키드로우 추첨번호가 나옵니다.</p><ul>' + li + '</ul>' +
       '<p class="warn">확정한 뒤에는 수정할 수 없습니다.</p><div id="serr"></div>' +
       '<div class="row"><button class="btn ghost" type="button" data-a="back">다시 고르기</button>' +
       '<button class="btn" type="button" data-a="vote" id="voteB">확정하기</button></div></div>';
     document.body.appendChild(sheet);
-    sheet.querySelector('#voteB').focus();
+    var f0 = sheet.querySelector('input.cm'); if (f0) f0.focus();
   }
   function closeSheet() { if (sheet) { sheet.remove(); sheet = null; } }
   function setBusy(btn, on, label) {
@@ -138,14 +142,18 @@
   }
   function doVote() {
     if (busy) return;
-    var btn = document.getElementById('voteB');
+    var btn = document.getElementById('voteB'), cm = {}, miss = false;
+    [].forEach.call(document.querySelectorAll('input.cm'), function (i) { var v = i.value.replace(/\s+/g, ' ').trim(); cmt[i.getAttribute('data-id')] = v; cm[i.getAttribute('data-id')] = v; if (v.length < 2) { miss = true; i.classList.add('bad'); } else i.classList.remove('bad'); });
+    if (miss) return msg('serr', '투자한 팀마다 응원 한마디나 선택한 이유를 두 글자 이상 적어 주세요.');
+    msg('serr', '');
     setBusy(btn, true, '확정하는 중…');
-    api('POST', { op: 'vote', name: me.name, p4: me.p4, code: me.code, alloc: alloc }).then(function (d) {
+    api('POST', { op: 'vote', name: me.name, p4: me.p4, code: me.code, alloc: alloc, cm: cm }).then(function (d) {
       setBusy(btn, false, '확정하기');
       if (!d.ok) { msg('serr', errText(d)); if (d.error === 'closed' || d.error === 'not_open') { closeSheet(); poll(); } return; }
       me.vote = d.vote; me.teams = st.teams; save(); closeSheet(); render(); window.scrollTo(0, 0);
     }).catch(function () { setBusy(btn, false, '확정하기'); msg('serr', errText()); });
   }
+  document.addEventListener('input', function (e) { if (e.target.classList && e.target.classList.contains('cm') && e.target.value.trim().length >= 2) { e.target.classList.remove('bad'); if (!document.querySelector('input.cm.bad')) msg('serr', ''); } });
   document.addEventListener('submit', function (e) { if (e.target.id === 'joinF') { e.preventDefault(); doJoin(e.target); } });
   document.addEventListener('click', function (e) {
     var b = e.target.closest('[data-a]'); if (!b || b.disabled) return;

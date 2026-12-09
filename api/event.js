@@ -154,7 +154,7 @@ function who(b) {
 }
 // 참석자 명단이 등록돼 있으면 이름 + 휴대폰 뒷번호가 일치하는 사람만 참여할 수 있다
 const listed = (st, w) => !st.allow || !st.allow.length || st.allow.includes(w.key);
-const pubVote = v => ({ num: v.num, alloc: v.alloc, role: v.role, at: v.at });
+const pubVote = v => ({ num: v.num, alloc: v.alloc, cm: v.cm || {}, role: v.role, at: v.at });
 function pubState(st) {
   const now = Date.now(), wins = [];
   PRIZES.forEach(p => { const d = st.lucky[p.k]; if (d && d.showAt <= now) d.winners.forEach(w => wins.push({ num: w.num, prize: p.name, desc: p.desc })); });
@@ -191,6 +191,13 @@ async function vote(b, res) {
     if (a > 0) { alloc[k] = a; sum += a; }
   }
   if (sum !== budget) return L.send(res, 200, { ok: false, error: 'bad_sum' });
+  // 투자한 팀마다 응원 메시지나 선택 이유를 적어야 추첨번호가 나온다
+  const cm = {};
+  for (const k in alloc) {
+    const t = L.clean(String((b.cm || {})[k] || ''), 100).replace(/\s+/g, ' ').trim();
+    if (t.length < 2) return L.send(res, 200, { ok: false, error: 'need_comment' });
+    cm[k] = t;
+  }
   if (role === 'pro') {
     try { await putJson(NS + 'j/' + w.code + '.json', { id: w.id, at: Date.now() }, false); }
     catch (e) {
@@ -204,7 +211,7 @@ async function vote(b, res) {
     try { await putJson(NS + 'n/' + n + '.json', { id: w.id }, false); num = n; } catch (e) {}
   }
   if (!num) return L.send(res, 500, { ok: false, error: 'server' });
-  const v = { id: w.id, n: w.name, p4: w.p4, role, alloc, num, at: Date.now() };
+  const v = { id: w.id, n: w.name, p4: w.p4, role, alloc, cm, num, at: Date.now() };
   try { await putJson(path, v, false); }
   catch (e) {
     urls.delete(path);
@@ -239,7 +246,7 @@ async function adminView(st, full) {
   const out = { ok: true, now: Date.now(), state: st, codes: CODES, awards: AWARDS, prizes: PRIZES, count: t.count, pro: t.pro, sum: t.sum, pool: luckyPool(st, votes).length, listed: (st.allow || []).length };
   out.state = Object.assign({}, st, { allow: undefined });
   if (st.phase !== 'ready' && st.phase !== 'open') Object.assign(out, { totals: t.totals, cnts: t.cnts, rank: t.rank, tie: t.tie });
-  if (full) out.voters = votes.sort((a, b) => a.at - b.at).map(v => ({ num: v.num, n: v.n, p4: v.p4, role: v.role, at: v.at, alloc: v.alloc }));
+  if (full) out.voters = votes.sort((a, b) => a.at - b.at).map(v => ({ num: v.num, n: v.n, p4: v.p4, role: v.role, at: v.at, alloc: v.alloc, cm: v.cm || {} }));
   return out;
 }
 

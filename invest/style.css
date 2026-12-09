@@ -76,6 +76,14 @@ button,input,select{font-family:inherit}
 .sheet li b{font-family:var(--en)}
 .sheet .warn{margin:12px 0;color:#7A1220;font-size:16px}
 .sheet .row{display:grid;grid-template-columns:1fr 1.4fr;gap:10px}
+.sheet .box{max-height:92vh;overflow-y:auto}
+.sheet .cmhelp{margin:8px 0 0;font-size:16px;color:var(--ink);line-height:1.5}
+.sheet li.cmli{display:block;padding:10px 0}
+.sheet .cmh{display:flex;justify-content:space-between}
+.sheet input.cm{width:100%;margin-top:8px;border:1.5px solid #CECECE;border-radius:10px;padding:12px;font:400 17px var(--kr);color:var(--ink)}
+.sheet input.cm:focus{outline:2px solid var(--ma);border-color:var(--ma)}
+.sheet input.cm.bad{border-color:#C0392B;background:#FFF5F4}
+.mine li{flex-wrap:wrap}.mine li em{display:block;width:100%;margin-top:4px;font-style:normal;font-size:15px;color:#767676}
 .ticket + .card,.win + .card{margin-top:14px}
 .ticket{text-align:center;border-radius:18px;padding:22px 16px;color:#fff;background:linear-gradient(160deg,#9E1915,#5E0B13)}
 .ticket small{font:600 13px var(--en);letter-spacing:.22em;color:var(--gold-l)}
