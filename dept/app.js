@@ -96,7 +96,8 @@ var IRTEAMS=[
  {team:"ONE HAND MEDIA",name:"손소희",desc:"ONE HAND MEDIA는 IR 피칭데이에 세 번째로 확정된 팀입니다. 사업 소개는 발표 자료가 확정되면 업데이트합니다."},
  {team:"TEAMPACK",name:"송현철",desc:"TEAMPACK은 IR 피칭데이에 네 번째로 확정된 팀입니다. 사업 소개는 발표 자료가 확정되면 업데이트합니다."},
  {team:"대용량 저당 탄산 음료",name:"조용철",desc:"대용량 저당 탄산 음료는 '저녁 7시 이후의 삶을 위한 음료'를 내세운 아이템입니다. 사업 소개는 발표 자료가 확정되면 업데이트합니다."},
- {team:"MALO",name:"김경수",desc:"MALO는 IR 피칭데이에 여섯 번째로 확정된 팀입니다. 사업 소개는 발표 자료가 확정되면 업데이트합니다."}
+ {team:"MALO",name:"김경수",desc:"MALO는 IR 피칭데이에 여섯 번째로 확정된 팀입니다. 사업 소개는 발표 자료가 확정되면 업데이트합니다."},
+ {team:"로봇앤컴",name:"이경일",desc:"로봇앤컴은 병·의원에 특화된 IT 솔루션과 헬스케어 플랫폼을 제공하는 기업"}
 ];
 function two(n){return (n<10?'0':'')+n}
 function tickCd(){

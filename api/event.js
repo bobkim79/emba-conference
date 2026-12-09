@@ -30,7 +30,8 @@ const DEFAULT_TEAMS = [
   { id: 't3', team: 'ONE HAND MEDIA', name: '손소희' },
   { id: 't4', team: 'TEAMPACK', name: '송현철', out: true },
   { id: 't5', team: '대용량 저당 탄산 음료', name: '조용철' },
-  { id: 't6', team: 'MALO', name: '김경수' }
+  { id: 't6', team: 'MALO', name: '김경수' },
+  { id: 't7', team: '로봇앤컴', name: '이경일' }
 ];
 // 전문투자자 코드 4개: 서버 비밀값에서 만들어 항상 같은 값이 나온다
 const CODES = [0, 1, 2, 3].map(i => String(1000 + (parseInt(hm('pro-code-' + i).slice(0, 8), 16) % 9000)));
@@ -75,6 +76,8 @@ async function getState(fresh) {
     if (!j) { if (stC) return stC; throw new Error('state_read'); }
     stC = Object.assign(defaultState(), j); stPath = last.pathname;
     // 기권 표시가 없던 저장본: 팀팩(송현철)은 불참(기권)
+    // 투자 시작 전이고 기본 6팀 그대로인 저장본에는 로봇앤컴을 추가
+    if (stC.phase === 'ready' && stC.teams && stC.teams.length === 6 && !stC.teams.some(t => t.team === '로봇앤컴')) stC.teams = stC.teams.concat([{ id: 't7', team: '로봇앤컴', name: '이경일' }]);
     stC.teams = (stC.teams || []).map(t => t.out === undefined && t.team === 'TEAMPACK' ? Object.assign({}, t, { out: true }) : t);
   }
   stAt = Date.now();
