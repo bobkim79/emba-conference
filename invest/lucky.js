@@ -394,7 +394,7 @@
 
   // ── 소리(WebAudio, 파일 없이 만든다) ─────────────────────
   var sound = (function () {
-    var ac = null, nb = null, me = { on: true }, P = null, nextHit = 0, whoosh = false, boomed = false;
+    var ac = null, nb = null, me = { on: false }, P = null, nextHit = 0, whoosh = false, boomed = false;
     function ctx() { if (!ac) { var A = window.AudioContext || window.webkitAudioContext; if (!A) return null; ac = new A(); var len = ac.sampleRate; nb = ac.createBuffer(1, len, ac.sampleRate); var d = nb.getChannelData(0); for (var i = 0; i < len; i++) d[i] = Math.random() * 2 - 1; } if (ac.state === 'suspended') ac.resume(); return ac; }
     function noise(dur, f, q, vol, f2) {
       var c = ctx(); if (!c || !me.on) return; var s = c.createBufferSource(), bp = c.createBiquadFilter(), g = c.createGain(), t = c.currentTime;
