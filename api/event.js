@@ -153,14 +153,13 @@ function who(b) {
   return { name, p4, code, key: nameKey(name) + '|' + p4, id: hm('id|' + nameKey(name) + '|' + p4).slice(0, 24) };
 }
 // 전문투자자(1,000만원): 이름 + 휴대폰 뒷번호가 이 명단과 맞으면 코드 없이 전문투자자로 참여한다
-// 이름이 비어 있는 줄은 뒷번호만 맞으면 된다(이름 확인 전 임시)
 const PRO_PEOPLE = [
   { n: '강창동', p4: '2535' },
   { n: '성상용', p4: '1952' },
-  { n: '', p4: '0801' },
+  { n: '송상호', p4: '0801' },
   { n: '조성철', p4: '8050' }
 ];
-const isProPerson = w => PRO_PEOPLE.some(x => x.p4 === w.p4 && (!x.n || nameKey(x.n) === nameKey(w.name)));
+const isProPerson = w => PRO_PEOPLE.some(x => x.p4 === w.p4 && nameKey(x.n) === nameKey(w.name));
 const roleOf = w => (w.code || isProPerson(w)) ? 'pro' : 'gen';
 // 참석자 명단이 등록돼 있으면 이름 + 휴대폰 뒷번호가 일치하는 사람만 참여할 수 있다
 const listed = (st, w) => !st.allow || !st.allow.length || st.allow.includes(w.key);
