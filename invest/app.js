@@ -33,8 +33,12 @@
   // 체험 모드(/invest?demo=1): 서버에 아무것도 저장하지 않고 화면만 미리 본다
   function demoApi(b) {
     var s = JSON.parse(JSON.stringify(st || {})); s.ok = true; s.phase = 'open'; s.now = Date.now(); s.closeAt = s.closeAt > Date.now() ? s.closeAt : Date.now() + 5 * 60000; s.wins = [];
-    if (b.op === 'join') return Promise.resolve({ ok: true, role: b.code ? 'pro' : 'gen', budget: s.budget[b.code ? 'pro' : 'gen'], vote: null, state: s });
-    return new Promise(function (r) { setTimeout(function () { r({ ok: true, vote: { num: 27, alloc: b.alloc, cm: b.cm, role: 'gen', at: Date.now() } }); }, 700); });
+    if (b.op === 'join') {
+      // 데모: 서버와 같은 전문투자자 명단(이름 + 뒷번호)으로 1,000만원 확인
+      var nk = String(b.name || '').replace(/\s+/g, ''), pro = !!b.code || [['강창동', '2535'], ['성상용', '1952'], ['', '0801'], ['조성철', '8050']].some(function (x) { return x[1] === b.p4 && (!x[0] || x[0] === nk); });
+      return Promise.resolve({ ok: true, role: pro ? 'pro' : 'gen', budget: s.budget[pro ? 'pro' : 'gen'], vote: null, state: s });
+    }
+    return new Promise(function (r) { setTimeout(function () { r({ ok: true, vote: { num: 27, alloc: b.alloc, cm: b.cm, role: me && me.role || 'gen', at: Date.now() } }); }, 700); });
   }
   var ERR = {
     bad_input: '이름과 휴대폰 뒷번호 4자리를 확인해 주세요.',
