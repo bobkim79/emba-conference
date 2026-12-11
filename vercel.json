@@ -9,6 +9,10 @@
   ],
   "rewrites": [
     {
+      "source": "/lucky",
+      "destination": "/invest/lucky"
+    },
+    {
       "source": "/",
       "has": [
         {

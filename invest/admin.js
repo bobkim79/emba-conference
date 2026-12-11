@@ -1,4 +1,4 @@
-/* 모의투자 진행(관리자) 화면: 노트북에서 열어 대형 스크린에 그대로 띄운다 */
+/* IR 피칭 진행(관리자) 화면: 노트북에서 열어 대형 스크린에 그대로 띄운다 */
 (function () {
   'use strict';
   var API = '/api/event', TK = 'emba_evt';
@@ -28,7 +28,7 @@
   }
   function login(note) {
     $('#ctl').hidden = true;
-    layer.innerHTML = '<div class="login"><div class="box"><h1>모의투자 진행 화면</h1>' +
+    layer.innerHTML = '<div class="login"><div class="box"><h1>IR 피칭 진행 화면</h1>' +
       '<p>' + esc(note || '관리자 이메일로 인증번호를 받아 로그인합니다.') + '</p>' +
       '<label class="f"><span>관리자 이메일</span><input id="lgE" type="email" autocomplete="email" placeholder="bob@khu.ac.kr"></label>' +
       '<div id="lgC" hidden><label class="f"><span>인증번호</span><input id="lgN" inputmode="numeric" maxlength="8" placeholder="메일로 받은 번호"></label></div>' +
@@ -131,7 +131,7 @@
   }
   function qrBlock(small) {
     var s = D.state;
-    return '<div class="qr-row"><div class="qr"' + (small ? ' style="width:min(24vh,20vw)"' : '') + '><img src="/invest/qr.svg" alt="모의투자 접속 QR 코드"></div><div class="qr-side"><div class="url">e-mba.io/invest</div>' +
+    return '<div class="qr-row"><div class="qr"' + (small ? ' style="width:min(24vh,20vw)"' : '') + '><img src="/invest/qr.svg" alt="IR 피칭 투자 접속 QR 코드"></div><div class="qr-side"><div class="url">e-mba.io/invest</div>' +
       (small ? '' : '<ul class="steps"><li>1. 휴대폰 카메라로 <b>QR 코드</b>를 비춥니다</li><li>2. 이름과 휴대폰 뒷번호 4자리를 입력합니다</li><li>3. 발표가 끝나면 <b>' + won(s.budget.gen) + '만원</b>을 원하는 팀에 투자합니다</li><li>4. 투자하신 분께 <b>럭키드로우 추첨번호</b>가 나옵니다</li></ul>') + '</div></div>';
   }
   function podium(rev) {
@@ -162,14 +162,14 @@
   }
   function viewHtml() {
     var s = D.state, p = s.phase;
-    if (p === 'ready') return '<div class="s-kicker">MOCK IR PITCHING DAY</div><h1 class="s-title">오늘은 모두가 투자자입니다</h1>' + qrBlock(false);
+    if (p === 'ready') return '<div class="s-kicker">IR PITCHING DAY</div><h1 class="s-title">오늘은 모두가 투자자입니다</h1>' + qrBlock(false);
     if (p === 'open') return '<div class="clock" id="clk">' + mmss(s.closeAt - now()) + '</div><p class="s-sub">투자금을 원하는 팀에 모두 배분하고 <b>투자 확정</b>을 눌러 주세요</p>' +
-      '<div class="open-row"><div><div class="qr"><img src="/invest/qr.svg" alt="모의투자 접속 QR 코드"></div><div class="url">e-mba.io/invest</div></div>' + stats() + '</div>';
+      '<div class="open-row"><div><div class="qr"><img src="/invest/qr.svg" alt="IR 피칭 투자 접속 QR 코드"></div><div class="url">e-mba.io/invest</div></div>' + stats() + '</div>';
     if (p === 'closed') return '<div class="shutter">투자 마감</div>' + stats();
     if (p === 'result') {
       if (suspense) return '<div class="s-kicker">THE FINAL INVESTMENT</div><div class="drum">' + esc(suspense.label) + '</div>' + podium(shown);
-      if (shown >= 4) return '<div class="s-kicker">THE FINAL INVESTMENT</div><h1 class="s-title" style="font-size:clamp(32px,4.4vw,72px)">모의투자 최종 결과</h1>' + board() + '<p class="s-sub">발표에 나서주신 모든 팀에 큰 박수 부탁드립니다</p>';
-      return '<div class="s-kicker">THE FINAL INVESTMENT</div><h1 class="s-title" style="font-size:clamp(32px,4.4vw,72px)">모의투자 결과 발표</h1>' + podium(shown);
+      if (shown >= 4) return '<div class="s-kicker">THE FINAL INVESTMENT</div><h1 class="s-title" style="font-size:clamp(32px,4.4vw,72px)">IR 피칭 최종 결과</h1>' + board() + '<p class="s-sub">발표에 나서주신 모든 팀에 큰 박수 부탁드립니다</p>';
+      return '<div class="s-kicker">THE FINAL INVESTMENT</div><h1 class="s-title" style="font-size:clamp(32px,4.4vw,72px)">IR 피칭 결과 발표</h1>' + podium(shown);
     }
     // 럭키드로우
     if (lk >= D.prizes.length) {
@@ -179,7 +179,7 @@
       }).join('') + '</div>';
     }
     var z = D.prizes[lk], d = s.lucky[z.k], head = '<div class="s-kicker">LUCKY DRAW</div><div class="prize">' + esc(z.name) + '</div><p class="pdesc">' + esc([z.desc, z.n + '명'].filter(Boolean).join(' · ')) + '</p>';
-    if (!d) return head + '<p class="s-sub" style="margin-top:5vh">모의투자에 참여하신 <b>' + D.pool + '분</b> 가운데 추첨합니다</p>';
+    if (!d) return head + '<p class="s-sub" style="margin-top:5vh">IR 피칭 투자에 참여하신 <b>' + D.pool + '분</b> 가운데 추첨합니다</p>';
     if (d.showAt > now()) return head + '<div class="roll" id="roll">000</div>';
     return head + winnersHtml(d, z.n === 1);
   }
@@ -351,7 +351,7 @@
       var rows = [['추첨번호', '이름', '휴대폰뒷번호', '구분', '투자시각'].concat(D.state.teams.map(function (t) { return t.team; })).concat(['응원메시지'])];
       voters.forEach(function (v) { rows.push([v.num, v.n, v.p4, v.role === 'pro' ? '전문투자자' : '일반', new Date(v.at).toLocaleString('ko-KR')].concat(D.state.teams.map(function (t) { return v.alloc[t.id] || 0; })).concat([Object.keys(v.cm || {}).map(function (k) { return team(k).team + ': ' + v.cm[k]; }).join(' / ')])); });
       var csv = '﻿' + rows.map(function (r) { return r.map(function (c) { return '"' + String(c).replace(/"/g, '""') + '"'; }).join(','); }).join('\r\n');
-      var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = '모의투자_참여자.csv'; a.click();
+      var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = 'IR피칭_참여자.csv'; a.click();
     };
     $('#sReset').onclick = function () {
       act({ op: 'reset', confirm: $('#sR').value.trim() }, this, '지우는 중…').then(function (d) { if (d) { shown = 0; lk = 0; vkey = ''; layer.innerHTML = ''; toast('모든 기록을 지우고 처음으로 돌렸습니다.', true); paint(); } });

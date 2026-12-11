@@ -1,4 +1,4 @@
-/* 모의투자 참석자 화면 (모바일) */
+/* IR 피칭 투자 참석자 화면 (모바일) */
 (function () {
   'use strict';
   var API = '/api/event', KEY = 'emba_invest_v1';
@@ -6,12 +6,26 @@
   var DEMO = /[?&]demo=1/.test(location.search);
   var me = DEMO ? null : load(), st = null, alloc = {}, skew = 0, busy = false, sheet = null, cmt = {}, timer = null, pollT = null;
 
+  // 휴대폰 1대 = 참여자 1명: 기기 표식을 저장해 두고 모든 요청에 함께 보낸다
+  var DEV = (function () {
+    var d = '';
+    try { d = localStorage.getItem('emba_dev') || ''; } catch (e) {}
+    if (!d) { var m = document.cookie.match(/(?:^|; )emba_dev=([a-f0-9]{16,40})/); if (m) d = m[1]; }
+    if (!/^[a-f0-9]{16,40}$/.test(d)) {
+      var a = new Uint8Array(16); (window.crypto || window.msCrypto).getRandomValues(a);
+      d = Array.prototype.map.call(a, function (x) { return ('0' + x.toString(16)).slice(-2); }).join('');
+    }
+    try { localStorage.setItem('emba_dev', d); } catch (e) {}
+    try { document.cookie = 'emba_dev=' + d + '; path=/; max-age=1209600; samesite=lax; secure'; } catch (e) {}
+    return d;
+  })();
   function load() { try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { return null; } }
   function save() { if (DEMO) return; try { localStorage.setItem(KEY, JSON.stringify(me)); } catch (e) {} }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function won(n) { return Number(n).toLocaleString('ko-KR'); }
   function api(method, body) {
     if (DEMO && body) return demoApi(body);
+    if (body) body.dev = DEV;
     return fetch(method === 'GET' ? API + '?op=state' : API, {
       method: method, headers: body ? { 'Content-Type': 'application/json' } : {}, body: body ? JSON.stringify(body) : undefined, cache: 'no-store'
     }).then(function (r) { return r.json(); });
@@ -32,6 +46,7 @@
     bad_sum: '투자금을 남김없이 모두 배분해 주세요.',
     bad_alloc: '투자 금액을 다시 확인해 주세요.',
     need_comment: '투자한 팀마다 응원 한마디나 선택한 이유를 적어 주세요.',
+    device_used: '이 휴대폰으로는 이미 다른 분이 참여했습니다. 휴대폰 1대당 1명만 참여할 수 있으니 본인 휴대폰으로 접속해 주세요.',
     too_many: '요청이 많습니다. 잠시 후 다시 눌러 주세요.',
     server: '일시적인 오류입니다. 다시 한 번 눌러 주세요.'
   };
@@ -193,7 +208,7 @@
   if (me) {
     api('POST', { op: 'join', name: me.name, p4: me.p4, code: me.code }).then(function (d) {
       if (d.ok) { me.role = d.role; me.budget = d.budget; me.vote = d.vote; setState(d.state); if (me.vote) me.teams = st.teams; save(); }
-      else if (d.error === 'bad_code' || d.error === 'bad_input' || d.error === 'not_listed') { me = null; }
+      else if (d.error === 'bad_code' || d.error === 'bad_input' || d.error === 'not_listed' || d.error === 'device_used') { me = null; }
       render(); poll();
     }).catch(function () { render(); poll(); });
   } else { render(); poll(); }

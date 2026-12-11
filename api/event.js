@@ -1,5 +1,5 @@
 'use strict';
-// 모의 IR 피칭데이: 모바일 모의투자 + 결과 발표 + 럭키드로우
+// IR 피칭데이: 모바일 투자 + 결과 발표 + 럭키드로우
 // 저장: Vercel Blob. 참여자 1명 = 파일 1개(덮어쓰기 금지 → 중복 투자 방지), 진행 상태 = s/<시각>.json (관리자만 기록, 매번 새 파일)
 // GET  /api/event?op=state            → 참석자용 진행 상태 (짧게 캐시)
 // POST /api/event {op:'join'|'vote'}  → 참석자 입장·투자 확정
@@ -25,15 +25,15 @@ const PRIZES = [
   { k: 'jackpot', name: '50만원 상당 경품', n: 1, desc: '', dur: 8000 }
 ];
 const DEFAULT_TEAMS = [
-  { id: 't4', team: 'TEAMPACK', name: '송현철', out: true },
   { id: 't7', team: '로봇컴', name: '이경일' },
   { id: 't5', team: 'FOCUS', name: '조용철' },
   { id: 't6', team: 'MaloWEB', name: '김경수' },
   { id: 't2', team: 'Railess', name: '김윤석' },
   { id: 't1', team: 'NEXT50', name: '김동언' },
-  { id: 't3', team: 'ONE HAND MEDIA', name: '손소희' }
+  { id: 't3', team: 'ONE HAND MEDIA', name: '손소희' },
+  { id: 't4', team: 'TEAMPACK', name: '송현철', out: true }
 ];
-const PITCH_ORDER = ['송현철', '이경일', '조용철', '김경수', '김윤석', '김동언', '손소희'];
+const PITCH_ORDER = ['이경일', '조용철', '김경수', '김윤석', '김동언', '손소희', '송현철'];
 // 전문투자자 코드 4개: 서버 비밀값에서 만들어 항상 같은 값이 나온다
 const CODES = [0, 1, 2, 3].map(i => String(1000 + (parseInt(hm('pro-code-' + i).slice(0, 8), 16) % 9000)));
 
@@ -79,10 +79,10 @@ async function getState(fresh) {
     // 투자 시작 전이고 기본 6팀 그대로인 저장본에는 로봇앤컴을 추가
     if (stC.phase === 'ready' && stC.teams && stC.teams.length === 6 && !stC.teams.some(t => t.name === '이경일')) stC.teams = stC.teams.concat([{ id: 't7', team: '로봇컴', name: '이경일' }]);
     // 발표 순서 변경(1회): 투자 시작 전 저장본은 새 순서로 정렬, 이후 관리자가 저장하면 그 순서를 유지
-    if (stC.phase === 'ready' && stC.ord !== 2 && stC.teams) {
+    if (stC.phase === 'ready' && stC.ord !== 3 && stC.teams) {
       const ix = t => { const i = PITCH_ORDER.indexOf(t.name); return i < 0 ? 99 : i; };
       stC.teams = stC.teams.map((t, i) => ({ t, i })).sort((a, b) => (ix(a.t) - ix(b.t)) || (a.i - b.i)).map(x => x.t);
-      stC.ord = 2;
+      stC.ord = 3;
     }
     // 팀명 변경 반영(투자 시작 전): MALO → MaloWEB, 로봇앤컴 → 로봇컴
     if (stC.phase === 'ready' && stC.teams) stC.teams = stC.teams.map(t => t.team === 'MALO' ? Object.assign({}, t, { team: 'MaloWEB' }) : t.team === '대용량 저당 탄산 음료' ? Object.assign({}, t, { team: 'FOCUS' }) : t.team === '로봇앤컴' ? Object.assign({}, t, { team: '로봇컴' }) : t);
@@ -154,6 +154,14 @@ function who(b) {
 }
 // 참석자 명단이 등록돼 있으면 이름 + 휴대폰 뒷번호가 일치하는 사람만 참여할 수 있다
 const listed = (st, w) => !st.allow || !st.allow.length || st.allow.includes(w.key);
+// 휴대폰 1대에서는 한 사람만 참여: 기기 표식(d/<기기ID>.json)을 덮어쓰기 금지로 먼저 잡는다
+const devId = b => { const d = String(b.dev || '').toLowerCase(); return /^[a-f0-9]{16,40}$/.test(d) ? d : ''; };
+async function devOwner(dev) { return dev ? await getJson(NS + 'd/' + dev + '.json') : null; }
+async function claimDev(dev, id) {
+  if (!dev) return true;
+  try { await putJson(NS + 'd/' + dev + '.json', { id, at: Date.now() }, false); return true; }
+  catch (e) { const j = await getJson(NS + 'd/' + dev + '.json'); return !!(j && j.id === id); }
+}
 const pubVote = v => ({ num: v.num, alloc: v.alloc, cm: v.cm || {}, role: v.role, at: v.at });
 function pubState(st) {
   const now = Date.now(), wins = [];
@@ -167,6 +175,8 @@ async function join(b, res) {
   const st = await getState();
   if (!listed(st, w)) return L.send(res, 200, { ok: false, error: 'not_listed' });
   if (w.code && !CODES.includes(w.code)) return L.send(res, 200, { ok: false, error: 'bad_code' });
+  const dv = await devOwner(devId(b));
+  if (dv && dv.id !== w.id) return L.send(res, 200, { ok: false, error: 'device_used' });
   const v = await getJson(NS + 'v/' + w.id + '.json');
   const role = v ? v.role : (w.code ? 'pro' : 'gen');
   return L.send(res, 200, { ok: true, role, budget: st.budget[role], vote: v ? pubVote(v) : null, state: pubState(st) });
@@ -191,6 +201,7 @@ async function vote(b, res) {
     if (a > 0) { alloc[k] = a; sum += a; }
   }
   if (sum !== budget) return L.send(res, 200, { ok: false, error: 'bad_sum' });
+  if (!(await claimDev(devId(b), w.id))) return L.send(res, 200, { ok: false, error: 'device_used' });
   // 투자한 팀마다 응원 메시지나 선택 이유를 적어야 추첨번호가 나온다
   const cm = {};
   for (const k in alloc) {
@@ -339,7 +350,7 @@ async function adminPost(b, s, res) {
       cursor = r.hasMore ? r.cursor : null;
     } while (cursor);
     vcache.clear(); urls.clear(); stC = null; stPath = '';
-    const keep = { teams: st.teams, budget: st.budget, allow: st.allow || [], ord: 2 };
+    const keep = { teams: st.teams, budget: st.budget, allow: st.allow || [], ord: 3 };
     await saveState(Object.assign(defaultState(), b.keep === false ? {} : keep));
     return L.send(res, 200, await adminView(await getState(true), false));
   } else return L.send(res, 400, { ok: false, error: 'op' });
@@ -353,6 +364,10 @@ module.exports = async (req, res) => {
     if (req.method === 'GET') {
       const op = u.searchParams.get('op');
       if (op === 'state') return L.send(res, 200, pubState(await getState()), 'public, s-maxage=3, stale-while-revalidate=3');
+      if (op === 'pool') {
+        const st = await getState(), votes = validVotes(st, await allVotes());
+        return L.send(res, 200, { ok: true, phase: st.phase, nums: votes.map(v => v.num).sort((a, b) => a - b), now: Date.now() }, 'public, s-maxage=3, stale-while-revalidate=3');
+      }
       if (op === 'admin') {
         if (!adminFrom(req)) return L.send(res, 401, { ok: false, error: 'login' });
         return L.send(res, 200, await adminView(await getState(true), u.searchParams.get('full') === '1'));

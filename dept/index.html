@@ -456,7 +456,8 @@ input,select,textarea{font:400 15px var(--kr);color:var(--ink);background:#fff;b
 .org-grid b{display:block;font-weight:700;font-size:24px;color:var(--ink)}
 .org-grid span{font-size:14.5px;font-weight:300;color:#555}
 
-footer{position:relative;z-index:2;margin-top:100px;background:#F4F4F5;border-top:1px solid var(--line);color:#666;font-size:13.5px;padding:36px 20px}
+.irjoin{position:relative;z-index:2;margin-top:80px;padding:0 20px}.irjoin .in{max-width:1250px;margin:0 auto;display:flex;align-items:center;gap:28px;padding:28px 32px;border-radius:20px;background:linear-gradient(135deg,#9E1915,#6E0F12);color:#fff}.irjoin img{flex:none;width:150px;height:150px;border-radius:12px;background:#fff;padding:8px}.irjoin small{font:700 13px Montserrat,sans-serif;letter-spacing:.2em;color:#F3D27A}.irjoin h2{margin:6px 0 8px;font-size:26px;font-weight:800;color:#fff}.irjoin p{margin:0 0 16px;font-size:16px;line-height:1.6;color:#FBEDEF}.irjoin .go{display:inline-block;padding:12px 26px;border-radius:999px;background:#fff;color:#9E1915;font-weight:800;font-size:16px;text-decoration:none}.irjoin .go:hover{background:#FBEDEF}@media(max-width:640px){.irjoin .in{flex-direction:column;text-align:center;padding:24px 20px}.irjoin h2{font-size:22px}}
+footer{position:relative;z-index:2;margin-top:40px;background:#F4F4F5;border-top:1px solid var(--line);color:#666;font-size:13.5px;padding:36px 20px}
 footer .in{max-width:1250px;margin:0 auto;display:grid;grid-template-columns:1.1fr 1fr 1fr;gap:28px}
 footer b{display:block;color:var(--ink);font-size:14.5px;margin-bottom:6px}
 footer .logo .mk{font-size:28px;white-space:nowrap}
@@ -1057,6 +1058,17 @@ footer a{color:var(--orange-d)}
 </div>
 
 
+<section class="irjoin" aria-label="IR 피칭데이 투자 참여">
+  <div class="in">
+    <img src="/invest/qr.svg" alt="IR 피칭 투자 참여 QR 코드" width="150" height="150" loading="lazy">
+    <div class="tx">
+      <small>12.12 IR PITCHING DAY</small>
+      <h2>IR 피칭 투자 참여하기</h2>
+      <p>발표를 듣고 마음에 드는 팀에 투자해 주세요. 투자를 마치면 럭키드로우 추첨번호가 나옵니다.</p>
+      <a class="go" href="/invest">투자 참여 화면 열기</a>
+    </div>
+  </div>
+</section>
 <footer>
   <div class="in">
     <div><div class="logo" style="margin-bottom:10px"><span class="mk">E<b>MBA</b></span></div>경희대학교 경영대학원 EMBA학과<br>함께 배우고, 도전하고, 성장의 길을 연결하다<br><button type="button" class="fshare" id="siteShare">이 사이트 공유하기</button></div>
