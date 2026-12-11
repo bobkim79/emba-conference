@@ -7,7 +7,9 @@
  */
 (function () {
   'use strict';
-  var HKEY = 'emba_lucky_v1', PKEY = 'emba_lucky_pool_v1';
+  // 시연 모드(?demo=1): 임의 번호 60개로 돌리고, 실제 추첨 기록과 따로 저장한다
+  var DEMO = /[?&]demo=1/.test(location.search);
+  var HKEY = DEMO ? 'emba_lucky_demo_v1' : 'emba_lucky_v1', PKEY = DEMO ? 'emba_lucky_demo_pool_v1' : 'emba_lucky_pool_v1';
   var $ = function (id) { return document.getElementById(id); };
   var cv = $('fx'), cx2 = cv.getContext('2d');
   var bMain = $('bMain'), bVoid = $('bVoid'), bQr = $('bQr'), bSnd = $('bSnd'), bFull = $('bFull'), bReset = $('bReset'), bGo = $('bGo');
@@ -33,7 +35,14 @@
 
   // ── 번호 목록 불러오기 ───────────────────────────────────
   var poolBusy = false, poolErr = false;
+  function demoPool() {
+    if ((poolCache.nums || []).length) return;
+    var seen = {}, nums = [];
+    while (nums.length < 60) { var n = 100 + Math.floor(Math.random() * 900); if (!seen[n]) { seen[n] = 1; nums.push(n); } }
+    poolCache = { nums: nums.sort(function (a, b) { return a - b; }), at: Date.now() }; store(PKEY, poolCache);
+  }
   function fetchPool() {
+    if (DEMO) { demoPool(); paintSide(); paintTop(); return Promise.resolve(); }
     if (poolBusy) return Promise.resolve();
     poolBusy = true;
     var ctl = window.AbortController ? new AbortController() : null;
@@ -417,6 +426,12 @@
   })();
 
   // ── 시작 ────────────────────────────────────────────
+  if (DEMO) {
+    var bn = document.createElement('div');
+    bn.textContent = '시연 모드 · 임의 번호로 추첨합니다 (실제 기록과 무관)';
+    bn.style.cssText = 'position:fixed;left:50%;top:1.2vh;transform:translateX(-50%);z-index:8;background:#7a1220;color:#fff;padding:6px 16px;border-radius:999px;font:700 14px Paperlogy,sans-serif';
+    document.body.appendChild(bn);
+  }
   resize(); paintSide(); paintTop();
   fetchPool();
   setInterval(function () { if (mode === 'idle' || !$('qrv').classList.contains('hide')) fetchPool(); }, 5000);
