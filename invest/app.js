@@ -34,7 +34,7 @@
   function demoApi(b) {
     var s = JSON.parse(JSON.stringify(st || {})); s.ok = true; s.phase = 'open'; s.now = Date.now(); s.closeAt = s.closeAt > Date.now() ? s.closeAt : Date.now() + 5 * 60000; s.wins = [];
     if (b.op === 'join') return Promise.resolve({ ok: true, role: b.code ? 'pro' : 'gen', budget: s.budget[b.code ? 'pro' : 'gen'], vote: null, state: s });
-    return new Promise(function (r) { setTimeout(function () { r({ ok: true, vote: { num: 777, alloc: b.alloc, cm: b.cm, role: 'gen', at: Date.now() } }); }, 700); });
+    return new Promise(function (r) { setTimeout(function () { r({ ok: true, vote: { num: 27, alloc: b.alloc, cm: b.cm, role: 'gen', at: Date.now() } }); }, 700); });
   }
   var ERR = {
     bad_input: '이름과 휴대폰 뒷번호 4자리를 확인해 주세요.',

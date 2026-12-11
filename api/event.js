@@ -216,9 +216,10 @@ async function vote(b, res) {
       if (!j || j.id !== w.id) return L.send(res, 200, { ok: false, error: j ? 'code_used' : 'server' });
     }
   }
-  let num = 0;
-  for (let i = 0; i < 10 && !num; i++) {
-    const n = crypto.randomInt(100, 1000);
+  // 추첨번호는 투자를 마친 순서대로 1번부터 준다(같은 번호는 덮어쓰기 금지로 막고, 겹치면 다음 번호)
+  let num = 0, n = 1, cursor;
+  try { do { const r = await list({ prefix: NS + 'n/', limit: 1000, cursor }); n += r.blobs.length; cursor = r.cursor; } while (cursor); } catch (e) {}
+  for (let i = 0; i < 60 && !num; i++, n++) {
     try { await putJson(NS + 'n/' + n + '.json', { id: w.id }, false); num = n; } catch (e) {}
   }
   if (!num) return L.send(res, 500, { ok: false, error: 'server' });

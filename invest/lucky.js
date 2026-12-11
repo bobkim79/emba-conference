@@ -7,9 +7,9 @@
  */
 (function () {
   'use strict';
-  // 시연 모드(?demo=1): 임의 번호 60개로 돌리고, 실제 추첨 기록과 따로 저장한다
+  // 시연 모드(?demo=1): 1~120번으로 돌리고, 실제 추첨 기록과 따로 저장한다
   var DEMO = /[?&]demo=1/.test(location.search);
-  var HKEY = DEMO ? 'emba_lucky_demo_v1' : 'emba_lucky_v1', PKEY = DEMO ? 'emba_lucky_demo_pool_v1' : 'emba_lucky_pool_v1';
+  var HKEY = DEMO ? 'emba_lucky_demo_v2' : 'emba_lucky_v1', PKEY = DEMO ? 'emba_lucky_demo_pool_v2' : 'emba_lucky_pool_v1';
   var $ = function (id) { return document.getElementById(id); };
   var cv = $('fx'), cx2 = cv.getContext('2d');
   var bMain = $('bMain'), bVoid = $('bVoid'), bQr = $('bQr'), bSnd = $('bSnd'), bFull = $('bFull'), bReset = $('bReset'), bGo = $('bGo');
@@ -37,8 +37,8 @@
   var poolBusy = false, poolErr = false;
   function demoPool() {
     if ((poolCache.nums || []).length) return;
-    var seen = {}, nums = [];
-    while (nums.length < 60) { var n = 100 + Math.floor(Math.random() * 900); if (!seen[n]) { seen[n] = 1; nums.push(n); } }
+    var nums = [];
+    for (var n = 1; n <= 120; n++) nums.push(n);
     poolCache = { nums: nums.sort(function (a, b) { return a - b; }), at: Date.now() }; store(PKEY, poolCache);
   }
   function fetchPool() {
@@ -175,7 +175,7 @@
     var sw0 = spin + burst, fly0 = sw0 + swirl, fl0 = fly0 + fly, rv0 = fl0 + flash;
     var teases = [], nT = 2 + tier, i;
     for (i = 0; i < nT; i++) teases.push({ at: sw0 + swirl * (0.22 + 0.6 * i / nT), idx: Math.floor(Math.random() * N) });
-    var stops = [700, 1550, 2700 + tier * 500];
+    var stops = [700, 1550, 2700 + tier * 500];  // 자리 수가 적으면 뒤쪽(긴) 시간을 쓴다
     return { spin: spin, burst: burst, sw0: sw0, fly0: fly0, fl0: fl0, rv0: rv0, swirl: swirl, fly: fly, teases: teases, stops: stops, tier: tier };
   }
 
@@ -310,12 +310,14 @@
     revP.textContent = pz.name + (pz.sub ? ' · ' + pz.sub : '');
     rev.classList.remove('hide', 'done');
     var spans = digitsEl.children, stopped = 0, t0 = performance.now();
+    var stopAt = P.stops.slice(Math.max(0, P.stops.length - spans.length));
+    while (stopAt.length < spans.length) stopAt.unshift(Math.max(300, stopAt[0] - 700));
     clearInterval(rollT);
     rollT = setInterval(function () {
       var el = performance.now() - t0;
       for (var j = stopped; j < spans.length; j++) spans[j].textContent = Math.floor(Math.random() * 10);
       sound.click();
-      while (stopped < spans.length && el >= P.stops[Math.min(stopped, P.stops.length - 1)] + (stopped >= P.stops.length ? 600 * (stopped - P.stops.length + 1) : 0)) {
+      while (stopped < spans.length && el >= stopAt[stopped]) {
         var sEl = spans[stopped]; sEl.textContent = str[stopped]; sEl.className = 'stop'; stopped++;
         if (stopped < spans.length) sound.ding(); else { sound.fanfare(); celebrate(); }
       }
@@ -428,7 +430,7 @@
   // ── 시작 ────────────────────────────────────────────
   if (DEMO) {
     var bn = document.createElement('div');
-    bn.textContent = '시연 모드 · 임의 번호로 추첨합니다 (실제 기록과 무관)';
+    bn.textContent = '시연 모드 · 1~120번으로 추첨합니다 (실제 기록과 무관)';
     bn.style.cssText = 'position:fixed;left:50%;top:1.2vh;transform:translateX(-50%);z-index:8;background:#7a1220;color:#fff;padding:6px 16px;border-radius:999px;font:700 14px Paperlogy,sans-serif';
     document.body.appendChild(bn);
   }
