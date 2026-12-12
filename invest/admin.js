@@ -222,7 +222,7 @@
       var e = $('#roll'), l = d.showAt - now();
       if (!e || l <= 0) {
         clearInterval(rolling); rolling = 0; vkey = ''; paint();
-        if (D.prizes[lk] && D.prizes[lk].k === 'jackpot') { fanfare(); confetti(9000); } else { ding(); confetti(3500); }
+        if (D.prizes[lk] && (D.prizes[lk].k === 'jackpot' || D.prizes[lk].k === 'glass')) { fanfare(); confetti(9000); } else { ding(); confetti(3500); }
         return;
       }
       e.textContent = 100 + Math.floor(Math.random() * 900);
