@@ -163,7 +163,7 @@
   function viewHtml() {
     var s = D.state, p = s.phase;
     if (p === 'ready') return '<div class="s-kicker">IR PITCHING DAY</div><h1 class="s-title">오늘은 모두가 투자자입니다</h1>' + qrBlock(false);
-    if (p === 'open') return '<div class="clock" id="clk">' + D.count + '명</div><p class="s-sub" style="margin-top:0">지금까지 투자 완료 · 시간 제한 없음</p><p class="s-sub">투자금을 원하는 팀에 모두 배분하고 <b>투자 확정</b>을 눌러 주세요</p>' +
+    if (p === 'open') return '<div class="s-kicker">IR PITCHING DAY</div><h1 class="s-title">투자 진행 중</h1><p class="s-sub">투자금을 원하는 팀에 모두 배분하고 <b>투자 확정</b>을 눌러 주세요</p>' +
       '<div class="open-row"><div><div class="qr"><img src="/invest/qr.svg" alt="IR 피칭 투자 접속 QR 코드"></div><div class="url">e-mba.io/invest</div></div>' + stats() + '</div>';
     if (p === 'closed') return '<div class="shutter">투자 마감</div>' + stats();
     if (p === 'result') {
