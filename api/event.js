@@ -28,12 +28,12 @@ const DEFAULT_TEAMS = [
   { id: 't7', team: '로봇컴', name: '이경일' },
   { id: 't5', team: 'FOCUS', name: '조용철' },
   { id: 't6', team: 'MaloWEB', name: '김경수' },
-  { id: 't2', team: 'Railess', name: '김윤석' },
   { id: 't1', team: 'NEXT50', name: '김동언' },
   { id: 't3', team: 'ONE HAND MEDIA', name: '손소희' },
+  { id: 't2', team: 'Railess', name: '김윤석', out: true },
   { id: 't4', team: 'TEAMPACK', name: '송현철', out: true }
 ];
-const PITCH_ORDER = ['이경일', '조용철', '김경수', '김윤석', '김동언', '손소희', '송현철'];
+const PITCH_ORDER = ['이경일', '조용철', '김경수', '김동언', '손소희', '김윤석', '송현철'];
 // 전문투자자 코드 4개: 서버 비밀값에서 만들어 항상 같은 값이 나온다
 const CODES = [0, 1, 2, 3].map(i => String(1000 + (parseInt(hm('pro-code-' + i).slice(0, 8), 16) % 9000)));
 
@@ -79,15 +79,17 @@ async function getState(fresh) {
     // 투자 시작 전이고 기본 6팀 그대로인 저장본에는 로봇앤컴을 추가
     if (stC.phase === 'ready' && stC.teams && stC.teams.length === 6 && !stC.teams.some(t => t.name === '이경일')) stC.teams = stC.teams.concat([{ id: 't7', team: '로봇컴', name: '이경일' }]);
     // 발표 순서 변경(1회): 투자 시작 전 저장본은 새 순서로 정렬, 이후 관리자가 저장하면 그 순서를 유지
-    if (stC.phase === 'ready' && stC.ord !== 3 && stC.teams) {
+    if (stC.phase === 'ready' && stC.ord !== 4 && stC.teams) {
       const ix = t => { const i = PITCH_ORDER.indexOf(t.name); return i < 0 ? 99 : i; };
       stC.teams = stC.teams.map((t, i) => ({ t, i })).sort((a, b) => (ix(a.t) - ix(b.t)) || (a.i - b.i)).map(x => x.t);
-      stC.ord = 3;
+      stC.ord = 4;
     }
     // 팀명 변경 반영(투자 시작 전): MALO → MaloWEB, 로봇앤컴 → 로봇컴
     if (stC.phase === 'ready' && stC.teams) stC.teams = stC.teams.map(t => t.team === 'MALO' ? Object.assign({}, t, { team: 'MaloWEB' }) : t.team === '대용량 저당 탄산 음료' ? Object.assign({}, t, { team: 'FOCUS' }) : t.team === '로봇앤컴' ? Object.assign({}, t, { team: '로봇컴' }) : t);
     // 기권 표시가 없던 저장본: 팀팩(송현철)은 불참(기권)
     stC.teams = (stC.teams || []).map(t => t.out === undefined && t.team === 'TEAMPACK' ? Object.assign({}, t, { out: true }) : t);
+    // 김윤석(Railess)도 IR 불참: 투자 시작 전 저장본은 기권 처리
+    if (stC.phase === 'ready') stC.teams = stC.teams.map(t => t.team === 'Railess' && !t.out ? Object.assign({}, t, { out: true }) : t);
   }
   stAt = Date.now();
   return stC;
@@ -360,7 +362,7 @@ async function adminPost(b, s, res) {
       cursor = r.hasMore ? r.cursor : null;
     } while (cursor);
     vcache.clear(); urls.clear(); stC = null; stPath = '';
-    const keep = { teams: st.teams, budget: st.budget, allow: st.allow || [], ord: 3 };
+    const keep = { teams: st.teams, budget: st.budget, allow: st.allow || [], ord: 4 };
     await saveState(Object.assign(defaultState(), b.keep === false ? {} : keep));
     return L.send(res, 200, await adminView(await getState(true), false));
   } else return L.send(res, 400, { ok: false, error: 'op' });

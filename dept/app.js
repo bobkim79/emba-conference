@@ -89,12 +89,11 @@ document.addEventListener('click',function(e){
 
 /* ================= 컨퍼런스 카운트다운 · 확정 현황 ================= */
 // 현황 수정: 참관 확정 인원은 CONF.vis, 피칭 확정 팀은 IRTEAMS에 한 줄 추가하면 자동 반영
-var CONF={vis:101,visMax:101,irMax:6,start:new Date(2026,11,12,14,0,0)};
+var CONF={vis:101,visMax:101,irMax:5,start:new Date(2026,11,12,14,0,0)};
 var IRTEAMS=[
  {team:"로봇컴",name:"이경일",desc:"로봇컴 주식회사는 음성AI 플랫폼과 Medical SI 사업을 하는 기업"},
  {team:"FOCUS",name:"조용철",desc:"FOCUS는 카페인 0mg, 당류 5g 이하, 타우린 1,000mg을 500㎖ 한 캔에 담은 저당 탄산 음료"},
  {team:"MaloWEB",name:"김경수",desc:"MaloWEB은 우리 엄마도 말 한마디로 만들 수 있는 쉬운 웹사이트 제작 서비스"},
- {team:"Railess",name:"김윤석",desc:"Railess는 IR 피칭데이 발표팀으로 확정된 팀입니다. 사업 소개는 발표 자료가 확정되면 업데이트합니다."},
  {team:"NEXT50",name:"김동언",desc:"NEXT50은 50대의 경력과 생활 조건을 AI로 분석해 3가지 미래 역할과 90일 실행계획을 제안하는 세컨드 커리어 전환 서비스"},
  {team:"ONE HAND MEDIA",name:"손소희",desc:"ONE HAND MEDIA는 IR 피칭데이 발표팀으로 확정된 팀입니다. 사업 소개는 발표 자료가 확정되면 업데이트합니다."}
 ];
