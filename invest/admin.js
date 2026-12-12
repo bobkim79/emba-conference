@@ -305,6 +305,7 @@
       '<textarea id="sL" placeholder="홍길동, 010-1234-5678"></textarea><button class="pb" type="button" id="sLSave">명단 저장</button> <button class="pb line" type="button" id="sLLoad">등록된 명단 불러오기</button><div id="sLOut"></div>' +
       '<h3>전문투자자 (1,000만원)</h3><p>코드 없이, 등록된 6명이 이름과 휴대폰 뒷번호 4자리를 넣으면 자동으로 전문투자자가 됩니다.</p>' +
       '<h3>운영자 링크</h3><p>다른 노트북에서 로그인 없이 이 화면을 열 수 있는 링크입니다(48시간 유효). 진행 담당자에게만 전달하세요.</p><button class="pb line" type="button" id="sOp">운영자 링크 만들기</button><div id="sOpOut"></div>' +
+      '<h3>팀별 응원 메시지</h3><button class="pb" type="button" id="sC">응원 메시지 보기</button><div id="sCOut"></div>' +
       '<h3>참여자 명단</h3><button class="pb line" type="button" id="sV">명단 불러오기</button> <button class="pb line" type="button" id="sCsv" hidden>엑셀용 파일 받기</button><div id="sVOut"></div>' +
       '<h3>초기화</h3><p>리허설이 끝난 뒤 모든 투자·추첨 기록을 지우고 처음으로 돌립니다. 팀과 투자금 설정은 유지됩니다. 지운 기록은 되살릴 수 없습니다.</p>' +
       '<input id="sR" placeholder="초기화 라고 입력"><button class="pb" type="button" id="sReset">모든 기록 지우기</button>' +
@@ -338,6 +339,20 @@
       });
     };
     $('#sOpOut').addEventListener('focusin', function (e) { if (e.target.select) e.target.select(); });
+    $('#sC').onclick = function () {
+      var b = this; b.disabled = true; b.innerHTML = '<span class="spin" style="border-color:rgba(158,25,21,.3);border-top-color:#9E1915"></span>불러오는 중…';
+      call('GET', null, '&full=1').then(function (d) {
+        b.disabled = false; b.textContent = '응원 메시지 새로 불러오기';
+        if (!d.ok) return toast('응원 메시지를 불러오지 못했습니다.');
+        var vs = d.voters || [], h = '';
+        D.state.teams.filter(function (t) { return !t.out; }).forEach(function (t) {
+          var rows = vs.filter(function (v) { return v.cm && v.cm[t.id]; });
+          h += '<div style="margin:14px 0"><b style="font-size:17px">' + esc(t.team) + '</b> <span style="color:#767676">' + esc(t.name) + ' 대표 · 메시지 ' + rows.length + '개</span>' +
+            (rows.length ? '<table class="vt"><tr><th>이름</th><th>투자금</th><th>응원 메시지</th></tr>' + rows.map(function (v) { return '<tr><td>' + esc(v.n) + (v.role === 'pro' ? ' (전문)' : '') + '</td><td class="num">' + won((v.alloc || {})[t.id]) + '만원</td><td>' + esc(v.cm[t.id]) + '</td></tr>'; }).join('') + '</table>' : '<p>아직 메시지가 없습니다.</p>') + '</div>';
+        });
+        $('#sCOut').innerHTML = h || '<p>아직 메시지가 없습니다.</p>';
+      }).catch(function () { b.disabled = false; b.textContent = '응원 메시지 보기'; toast('연결이 원활하지 않습니다.'); });
+    };
     $('#sV').onclick = function () {
       var b = this; b.disabled = true; b.innerHTML = '<span class="spin" style="border-color:rgba(158,25,21,.3);border-top-color:#9E1915"></span>불러오는 중…';
       call('GET', null, '&full=1').then(function (d) {
