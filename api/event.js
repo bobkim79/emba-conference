@@ -29,7 +29,7 @@ const DEFAULT_TEAMS = [
   { id: 't5', team: 'FOCUS', name: '조용철' },
   { id: 't6', team: 'MaloWEB', name: '김경수' },
   { id: 't1', team: 'NEXT50', name: '김동언' },
-  { id: 't3', team: 'ONE HAND MEDIA', name: '손소희' },
+  { id: 't3', team: '말랑', name: '손소희' },
   { id: 't2', team: 'Railess', name: '김윤석', out: true },
   { id: 't4', team: 'TEAMPACK', name: '송현철', out: true }
 ];
@@ -85,7 +85,7 @@ async function getState(fresh) {
       stC.ord = 4;
     }
     // 팀명 변경 반영(투자 시작 전): MALO → MaloWEB, 로봇앤컴 → 로봇컴
-    if (stC.phase === 'ready' && stC.teams) stC.teams = stC.teams.map(t => t.team === 'MALO' ? Object.assign({}, t, { team: 'MaloWEB' }) : t.team === '대용량 저당 탄산 음료' ? Object.assign({}, t, { team: 'FOCUS' }) : t.team === '로봇앤컴' ? Object.assign({}, t, { team: '로봇컴' }) : t);
+    if (stC.phase === 'ready' && stC.teams) stC.teams = stC.teams.map(t => t.team === 'MALO' ? Object.assign({}, t, { team: 'MaloWEB' }) : t.team === '대용량 저당 탄산 음료' ? Object.assign({}, t, { team: 'FOCUS' }) : t.team === 'ONE HAND MEDIA' ? Object.assign({}, t, { team: '말랑' }) : t.team === '로봇앤컴' ? Object.assign({}, t, { team: '로봇컴' }) : t);
     // 기권 표시가 없던 저장본: 팀팩(송현철)은 불참(기권)
     stC.teams = (stC.teams || []).map(t => t.out === undefined && t.team === 'TEAMPACK' ? Object.assign({}, t, { out: true }) : t);
     // 김윤석(Railess)도 IR 불참: 투자 시작 전 저장본은 기권 처리

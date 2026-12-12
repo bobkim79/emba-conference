@@ -95,7 +95,7 @@ var IRTEAMS=[
  {team:"FOCUS",name:"조용철",desc:"FOCUS는 카페인 0mg, 당류 5g 이하, 타우린 1,000mg을 500㎖ 한 캔에 담은 저당 탄산 음료"},
  {team:"MaloWEB",name:"김경수",desc:"MaloWEB은 우리 엄마도 말 한마디로 만들 수 있는 쉬운 웹사이트 제작 서비스"},
  {team:"NEXT50",name:"김동언",desc:"NEXT50은 50대의 경력과 생활 조건을 AI로 분석해 3가지 미래 역할과 90일 실행계획을 제안하는 세컨드 커리어 전환 서비스"},
- {team:"ONE HAND MEDIA",name:"손소희",desc:"ONE HAND MEDIA는 IR 피칭데이 발표팀으로 확정된 팀입니다. 사업 소개는 발표 자료가 확정되면 업데이트합니다."}
+ {team:"말랑",name:"손소희",desc:"말랑은 반복되는 갈등을 겪는 가족·연인·부부가 각자 AI에 목소리로 이야기하면, 두 사람의 시점을 인스타툰 한 편으로 그려 주고 성향에 맞는 대화 방식과 행동을 제안하는 관계 회복 서비스"}
 ];
 function two(n){return (n<10?'0':'')+n}
 function tickCd(){
