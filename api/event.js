@@ -61,18 +61,19 @@ const putJson = (path, obj, over) => put(path, JSON.stringify(obj), { access: 'p
 
 // 진행 상태는 저장할 때마다 새 파일로 쓴다(덮어쓰지 않음). 덮어쓴 파일은 캐시 때문에 최대 1분간 옛 내용이 읽힐 수 있어서다.
 let stC = null, stAt = 0, stPath = '';
+const AUTO_OPEN_AT = Date.parse('2026-12-12T16:30:00+09:00'), AUTO_OPEN_MIN = 10;
 async function getState(fresh) {
-  if (!fresh && stC && Date.now() - stAt < 3000) return stC;
+  if (!fresh && stC && Date.now() - stAt < 3000) return autoOpen(stC);
   const r = await list({ prefix: NS + 's/', limit: 1000 });
   const last = r.blobs.map(b => b).sort((a, b) => (a.pathname < b.pathname ? 1 : -1))[0];
-  if (!last) { stC = defaultState(); stPath = ''; stAt = Date.now(); return stC; }
+  if (!last) { stC = defaultState(); stPath = ''; stAt = Date.now(); return autoOpen(stC); }
   if (last.pathname !== stPath || !stC) {
     let j = null;
     for (let i = 0; i < 3 && !j; i++) {
       try { const f = await fetch(last.url, { cache: 'no-store' }); if (f.ok) j = await f.json(); } catch (e) {}
       if (!j) await new Promise(z => setTimeout(z, 250));
     }
-    if (!j) { if (stC) return stC; throw new Error('state_read'); }
+    if (!j) { if (stC) return autoOpen(stC); throw new Error('state_read'); }
     stC = Object.assign(defaultState(), j); stPath = last.pathname;
     // 투자 시작 전이고 기본 6팀 그대로인 저장본에는 로봇앤컴을 추가
     if (stC.phase === 'ready' && stC.teams && stC.teams.length === 6 && !stC.teams.some(t => t.name === '이경일')) stC.teams = stC.teams.concat([{ id: 't7', team: '로봇컴', name: '이경일' }]);
@@ -90,7 +91,14 @@ async function getState(fresh) {
     if (stC.phase === 'ready') stC.teams = stC.teams.map(t => t.team === 'Railess' && !t.out ? Object.assign({}, t, { out: true }) : t);
   }
   stAt = Date.now();
-  return stC;
+  return autoOpen(stC);
+}
+// 투자 자동 시작: 2026-12-12 16:30(한국 시간)이 되면 준비 상태에서 자동으로 투자를 연다
+function autoOpen(s) {
+  const t = Date.now();
+  if (s && s.phase === 'ready' && !s.noAuto && (s.reveal | 0) === 0 && t >= AUTO_OPEN_AT && t < AUTO_OPEN_AT + 3 * 3600e3)
+    return Object.assign({}, s, { phase: 'open', closedAt: 0, closeAt: AUTO_OPEN_AT + AUTO_OPEN_MIN * 60000 });
+  return s;
 }
 async function saveState(s) {
   const path = NS + 's/' + String(Date.now()).padStart(15, '0') + '-' + L.rid() + '.json';
@@ -247,7 +255,10 @@ async function vote(b, res) {
 
 // ── 관리자 ───────────────────────────────────────────────
 function adminFrom(req) {
-  const p = L.verify(String(req.headers['authorization'] || '').replace(/^Bearer\s+/i, ''));
+  const raw = String(req.headers['authorization'] || '').replace(/^Bearer\s+/i, '');
+  // 행사 당일 바로 열기 링크: 키 원문은 저장소에 없고 해시만 둔다
+  if (raw && require('crypto').createHash('sha256').update(raw).digest('hex') === 'cc46d0aecf2ab18934cc8b228db3c62c2cd894f9a5456f748a408cd3d219e249') return { e: 'open-link', adm: 1, op: 1 };
+  const p = L.verify(raw);
   return p && (p.adm || p.op) ? p : null;
 }
 function opToken() {
@@ -362,7 +373,7 @@ async function adminPost(b, s, res) {
       cursor = r.hasMore ? r.cursor : null;
     } while (cursor);
     vcache.clear(); urls.clear(); stC = null; stPath = '';
-    const keep = { teams: st.teams, budget: st.budget, allow: st.allow || [], ord: 4 };
+    const keep = { teams: st.teams, budget: st.budget, allow: st.allow || [], ord: 4, noAuto: Date.now() >= AUTO_OPEN_AT ? 1 : 0 };
     await saveState(Object.assign(defaultState(), b.keep === false ? {} : keep));
     return L.send(res, 200, await adminView(await getState(true), false));
   } else return L.send(res, 400, { ok: false, error: 'op' });

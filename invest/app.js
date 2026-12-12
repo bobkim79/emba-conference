@@ -87,7 +87,7 @@
   }
   function viewWait() {
     return whoBar() + '<div class="card wait"><div class="dot"></div><h2>투자 시작 전입니다</h2>' +
-      '<p>발표가 모두 끝나면 이 화면이 자동으로 투자 화면으로 바뀝니다. 이 페이지를 닫지 말고 기다려 주세요.</p></div>' +
+      '<p>투자는 <b>오후 4시 30분</b>에 시작됩니다. 시간이 되면 이 화면이 자동으로 투자 화면으로 바뀝니다. 이 페이지를 닫지 말고 기다려 주세요.</p></div>' +
       '<div class="card"><p class="lead">내 투자금 <b class="num">' + won(me.budget) + '만원</b><br>' + won(st ? st.unit : 100) + '만원 단위로 원하는 팀에 나눠 투자합니다. 한 팀에 모두 투자해도 됩니다.</p></div>';
   }
   function viewInvest() {
