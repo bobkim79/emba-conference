@@ -149,7 +149,7 @@ function who(b) {
   const name = L.clean(b.name, 20).replace(/\s+/g, '');
   const p4 = String(b.p4 || '').replace(/\D/g, '');
   if (name.length < 2 || p4.length !== 4) return null;
-  const code = String(b.code || '').replace(/\D/g, '');
+  const code = ''; // 전문투자자 코드는 쓰지 않는다 (명단의 이름+뒷번호로만 판별)
   return { name, p4, code, key: nameKey(name) + '|' + p4, id: hm('id|' + nameKey(name) + '|' + p4).slice(0, 24) };
 }
 // 전문투자자(1,000만원): 이름 + 휴대폰 뒷번호가 이 명단과 맞으면 코드 없이 전문투자자로 참여한다

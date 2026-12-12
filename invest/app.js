@@ -35,7 +35,7 @@
     var s = JSON.parse(JSON.stringify(st || {})); s.ok = true; s.phase = 'open'; s.now = Date.now(); s.closeAt = s.closeAt > Date.now() ? s.closeAt : Date.now() + 5 * 60000; s.wins = [];
     if (b.op === 'join') {
       // 데모: 서버와 같은 전문투자자 명단(이름 + 뒷번호)으로 1,000만원 확인
-      var nk = String(b.name || '').replace(/\s+/g, ''), pro = !!b.code || [['강창동', '2535'], ['성상용', '1952'], ['조성철', '8050'], ['신현주', '0823'], ['안여령', '7597'], ['김광용', '3618']].some(function (x) { return x[1] === b.p4 && x[0] === nk; });
+      var nk = String(b.name || '').replace(/\s+/g, ''), pro = [['강창동', '2535'], ['성상용', '1952'], ['조성철', '8050'], ['신현주', '0823'], ['안여령', '7597'], ['김광용', '3618']].some(function (x) { return x[1] === b.p4 && x[0] === nk; });
       return Promise.resolve({ ok: true, role: pro ? 'pro' : 'gen', budget: s.budget[pro ? 'pro' : 'gen'], vote: null, state: s });
     }
     return new Promise(function (r) { setTimeout(function () { r({ ok: true, vote: { num: 27, alloc: b.alloc, cm: b.cm, role: me && me.role || 'gen', at: Date.now() } }); }, 700); });
@@ -82,8 +82,6 @@
       '<p class="lead">오늘은 여러분 모두가 <b>투자자</b>입니다. 발표를 듣고 마음에 드는 팀에 가상 투자금을 나눠 주세요. 투자에 참여하신 분께는 <b>럭키드로우 추첨번호</b>가 나옵니다.</p>' +
       '<label class="f"><span>이름</span><input name="name" autocomplete="name" maxlength="20" placeholder="홍길동" required></label>' +
       '<label class="f"><span>휴대폰 뒷번호 4자리</span><input name="p4" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="1234" required><em>참가 신청 때 적은 번호의 뒷자리입니다. 본인 확인과 당첨 확인에만 씁니다.</em></label>' +
-      '<div id="codeBox" hidden><label class="f"><span>전문투자자 코드</span><input name="code" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="안내받은 4자리"></label></div>' +
-      '<button class="link" type="button" data-a="code">전문투자자 코드가 있으신가요?</button>' +
       '<div id="err"></div>' +
       '<button class="btn" type="submit" id="joinB">입장하기</button></form>';
   }

@@ -303,7 +303,7 @@
       '<button class="pb" type="button" id="sSave"' + (lock ? ' disabled' : '') + '>저장</button>' +
       '<h3>참석자 명단 (등록 ' + (D.listed || 0) + '명)</h3><p>명단을 등록하면 <b>이름과 휴대폰 뒷번호 4자리가 일치하는 사람만</b> 참여할 수 있습니다. 비워서 저장하면 누구나 참여할 수 있습니다. 한 줄에 한 명씩 「이름, 전화번호」로 적습니다(엑셀에서 이름·전화번호 두 칸을 복사해 붙여도 됩니다). 행사 중에도 추가할 수 있습니다.</p>' +
       '<textarea id="sL" placeholder="홍길동, 010-1234-5678"></textarea><button class="pb" type="button" id="sLSave">명단 저장</button> <button class="pb line" type="button" id="sLLoad">등록된 명단 불러오기</button><div id="sLOut"></div>' +
-      '<h3>전문투자자 코드 (1인 1코드)</h3><p>전문투자자 네 분께 하나씩 알려 드립니다. 입장 화면의 「전문투자자 코드가 있으신가요?」에 입력합니다.</p><div class="codes">' + D.codes.map(function (c) { return '<b>' + c + '</b>'; }).join('') + '</div>' +
+      '<h3>전문투자자 (1,000만원)</h3><p>코드 없이, 등록된 6명이 이름과 휴대폰 뒷번호 4자리를 넣으면 자동으로 전문투자자가 됩니다.</p>' +
       '<h3>운영자 링크</h3><p>다른 노트북에서 로그인 없이 이 화면을 열 수 있는 링크입니다(48시간 유효). 진행 담당자에게만 전달하세요.</p><button class="pb line" type="button" id="sOp">운영자 링크 만들기</button><div id="sOpOut"></div>' +
       '<h3>참여자 명단</h3><button class="pb line" type="button" id="sV">명단 불러오기</button> <button class="pb line" type="button" id="sCsv" hidden>엑셀용 파일 받기</button><div id="sVOut"></div>' +
       '<h3>초기화</h3><p>리허설이 끝난 뒤 모든 투자·추첨 기록을 지우고 처음으로 돌립니다. 팀과 투자금 설정은 유지됩니다. 지운 기록은 되살릴 수 없습니다.</p>' +
