@@ -17,11 +17,8 @@
 
   // ── 경품 순서: 작은 경품부터 ─────────────────────────────
   function prizeAt(k) {
-    if (k < 7) return { name: '5만원 상당 경품', sub: (k + 1) + ' / 7', tier: 0 };
-    if (k === 7) return { name: '20만원 상당 경품', sub: '', tier: 1 };
-    if (k === 8) return { name: '30만원 상당 경품', sub: '', tier: 2 };
-    if (k === 9) return { name: '50만원 상당 경품', sub: '', tier: 3 };
-    if (k === 10) return { name: 'AI 스마트 글래스', sub: '마지막 추첨', tier: 3 };
+    if (k < 7) return { name: '5만원 스타벅스 상품권', sub: (k + 1) + ' / 7', tier: 0 };
+    if (k === 7) return { name: 'AI 스마트 글래스', sub: '마지막 추첨', tier: 3 };
     return { name: '추가 추첨', sub: '', tier: 0 };
   }
 

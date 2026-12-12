@@ -19,10 +19,7 @@ const AWARDS = [
   { rank: 3, name: '라이징스타상', prize: '30만원' }
 ];
 const PRIZES = [
-  { k: 'luck', name: '5만원 상당 경품', n: 7, desc: '청운관 경희대 물품', dur: 4000 },
-  { k: 'chance', name: '20만원 상당 경품', n: 1, desc: '', dur: 5000 },
-  { k: 'double', name: '30만원 상당 경품', n: 1, desc: '', dur: 5000 },
-  { k: 'jackpot', name: '50만원 상당 경품', n: 1, desc: '', dur: 8000 },
+  { k: 'luck', name: '5만원 스타벅스 상품권', n: 7, desc: '', dur: 4000 },
   { k: 'glass', name: 'AI 스마트 글래스', n: 1, desc: '마지막 행운상', dur: 8000 }
 ];
 const DEFAULT_TEAMS = [
