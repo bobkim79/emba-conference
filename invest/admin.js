@@ -234,7 +234,7 @@
   function controls() {
     var s = D.state, p = s.phase, label = '', ex = '';
     info.innerHTML = (D.listed ? '명단 ' + D.listed + '명 · ' : '') + '참여 <b>' + D.count + '명</b> (전문투자자 ' + D.pro + '명) · 총 <b>' + won(D.sum) + '만원</b> · 추첨 대상 <b>' + D.pool + '명</b>' + (D.tie ? ' · <b style="color:#FFD27A">동점이 있습니다. 순위를 확인해 주세요</b>' : '');
-    if (p === 'ready') label = '투자 시작 (10분)';
+    if (p === 'ready') label = '투자 시작';
     else if (p === 'open') { label = armed ? '한 번 더 누르면 마감됩니다' : '투자 마감'; ex = ''; }
     else if (p === 'closed') { label = '결과 발표 화면으로'; ex = '<button class="cb" type="button" data-x="reopen">투자 다시 열기</button>'; }
     else if (p === 'result') {
