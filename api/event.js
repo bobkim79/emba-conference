@@ -158,7 +158,8 @@ const PRO_PEOPLE = [
   { n: '성상용', p4: '1952' },
   { n: '조성철', p4: '8050' },
   { n: '신현주', p4: '0823' },
-  { n: '안여령', p4: '7597' }
+  { n: '안여령', p4: '7597' },
+  { n: '김광용', p4: '3618' }
 ];
 const isProPerson = w => PRO_PEOPLE.some(x => x.p4 === w.p4 && nameKey(x.n) === nameKey(w.name));
 const roleOf = w => (w.code || isProPerson(w)) ? 'pro' : 'gen';
