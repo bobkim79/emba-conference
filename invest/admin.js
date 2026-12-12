@@ -163,7 +163,7 @@
   function viewHtml() {
     var s = D.state, p = s.phase;
     if (p === 'ready') return '<div class="s-kicker">IR PITCHING DAY</div><h1 class="s-title">오늘은 모두가 투자자입니다</h1>' + qrBlock(false);
-    if (p === 'open') return '<div class="clock" id="clk">' + mmss(s.closeAt - now()) + '</div><p class="s-sub">투자금을 원하는 팀에 모두 배분하고 <b>투자 확정</b>을 눌러 주세요</p>' +
+    if (p === 'open') return '<div class="clock" id="clk">' + D.count + '명</div><p class="s-sub" style="margin-top:0">지금까지 투자 완료 · 시간 제한 없음</p><p class="s-sub">투자금을 원하는 팀에 모두 배분하고 <b>투자 확정</b>을 눌러 주세요</p>' +
       '<div class="open-row"><div><div class="qr"><img src="/invest/qr.svg" alt="IR 피칭 투자 접속 QR 코드"></div><div class="url">e-mba.io/invest</div></div>' + stats() + '</div>';
     if (p === 'closed') return '<div class="shutter">투자 마감</div>' + stats();
     if (p === 'result') {
@@ -212,7 +212,7 @@
     controls();
     clearInterval(tickT);
     if (s.phase === 'open') tickT = setInterval(function () {
-      var e = $('#clk'); if (!e) return; var l = s.closeAt - now(); e.textContent = mmss(l); e.classList.toggle('hot', l <= 30000);
+      var e = $('#clk'); if (!e) return; e.textContent = D.count + '명';
     }, 250);
   }
   function startRoll(d) {
@@ -235,7 +235,7 @@
     var s = D.state, p = s.phase, label = '', ex = '';
     info.innerHTML = (D.listed ? '명단 ' + D.listed + '명 · ' : '') + '참여 <b>' + D.count + '명</b> (전문투자자 ' + D.pro + '명) · 총 <b>' + won(D.sum) + '만원</b> · 추첨 대상 <b>' + D.pool + '명</b>' + (D.tie ? ' · <b style="color:#FFD27A">동점이 있습니다. 순위를 확인해 주세요</b>' : '');
     if (p === 'ready') label = '투자 시작 (10분)';
-    else if (p === 'open') { label = armed ? '한 번 더 누르면 마감됩니다' : '투자 마감'; ex = '<button class="cb" type="button" data-x="extend">시간 +1분</button>'; }
+    else if (p === 'open') { label = armed ? '한 번 더 누르면 마감됩니다' : '투자 마감'; ex = ''; }
     else if (p === 'closed') { label = '결과 발표 화면으로'; ex = '<button class="cb" type="button" data-x="reopen">투자 다시 열기</button>'; }
     else if (p === 'result') {
       label = ['3위 공개', '2위 공개', '1위 공개', '전체 순위 보기', '럭키드로우로 넘어가기'][Math.min(4, s.reveal)];

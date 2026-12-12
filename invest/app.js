@@ -101,7 +101,7 @@
         '<button class="pm plus" type="button" data-a="plus" data-id="' + t.id + '" aria-label="' + esc(t.team) + ' 투자금 늘리기"' + (r >= st.unit ? '' : ' disabled') + '>+</button></div>';
     });
     return '<div class="bar"><div class="l"><small>남은 투자금</small><b>' + won(r) + '<i>만원</i></b></div>' +
-      '<div class="r"><small>남은 시간</small><b id="clk">' + mmss(left()) + '</b></div></div>' +
+      '<div class="r"><small>투자</small><b>진행 중</b></div></div>' +
       whoBar() + rows + '<div id="err"></div>' +
       '<div class="foot"><div class="in"><p>' + (r ? '투자금 ' + won(r) + '만원을 더 배분해 주세요.' : '모두 배분했습니다. 확정해 주세요.') + '</p>' +
       '<button class="btn" type="button" data-a="confirm"' + (r ? ' disabled' : '') + '>투자 확정</button></div></div>';
