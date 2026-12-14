@@ -122,6 +122,16 @@ textarea{width:100%;min-height:210px;background:var(--bg);color:var(--ink);borde
 @media (max-width:480px){.facts-list li{grid-template-columns:1fr;gap:2px}}
 
 /* part 1 list */
+ol.sess .see{grid-column:2;font-size:14px;color:var(--yellow);text-decoration:none;justify-self:start}
+ol.sess .see:hover{text-decoration:underline}
+.decks{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:14px;margin-top:22px}
+.deck{display:block;background:var(--panel);border:1px solid var(--line);text-decoration:none;color:inherit;min-width:0}
+.deck:hover{border-color:var(--yellow)}
+.deck img{display:block;width:100%!important;height:auto!important;max-height:none!important;aspect-ratio:16/9;object-fit:contain;background:#000}
+.deck div{padding:12px 14px 14px}
+.deck small{color:var(--yellow);font-size:13px}
+.deck b{display:block;margin:4px 0 2px;font-size:16px;line-height:1.35}
+.deck span{color:var(--muted);font-size:14px}
 ol.sess{list-style:none;margin:24px 0 0;padding:0;display:grid;gap:0}
 ol.sess li{display:grid;grid-template-columns:3.2em 1fr;gap:6px 14px;padding:12px 0;border-bottom:1px solid var(--line);align-items:baseline}
 ol.sess .no{font-family:var(--font-display);color:var(--yellow)}
@@ -389,14 +399,36 @@ body{word-break:keep-all;overflow-wrap:break-word}
     <span class="eyebrow">Part 1</span>
     <h2>AX시대에 경영자에게 필요한 전문가 실무 강연</h2>
     <ol class="sess">
-      <li><span class="no">01</span><span>세무담당자는 알고, 대표는 모르는 것들</span><span class="who"><b class="tm">14:10–14:30</b> EMBA 21기 전다슬 · 세무 전문가</span></li>
-      <li><span class="no">02</span><span>기업 AX전환 사례발표</span><span class="who"><b class="tm">14:30–14:50</b> EMBA 25기 손소희 · CJ ENM 출신 콘텐츠 PD</span></li>
-      <li><span class="no">03</span><span>기업인증이 중소기업들에 미치는 영향</span><span class="who"><b class="tm">14:50–15:10</b> EMBA 23기 정석진·김학미 · SG솔루션 대표</span></li>
-      <li><span class="no">04</span><span>모두의 창업 경험담</span><span class="who"><b class="tm">15:10–15:30</b> EMBA 23기 김의선 · 제로에스 대표</span></li>
-      <li><span class="no">05</span><span>나만의 아이디어를 브랜드로 만드는 방법</span><span class="who"><b class="tm">15:30–15:50</b> EMBA 24기 김승진 · 인터엠 신사업기획팀</span></li>
-      <li><span class="no">06</span><span>AI 시대 기업들의 브랜드 홍보</span><span class="who"><b class="tm">15:50–16:10</b> EMBA 23기 김경수 · AI마케팅뉴스 대표</span></li>
-      <li><span class="no">07</span><span>엑셀러레이터가 알려주는 대한민국 지원사업의 모든 것</span><span class="who"><b class="tm">16:10–16:40</b> 호남벤처스 조성철 이사</span></li>
+      <li><span class="no">01</span><span>세무담당자는 알고, 대표는 모르는 것들</span><span class="who"><b class="tm">14:10–14:30</b> EMBA 21기 전다슬 · 세무 전문가</span><a class="see" href="/slides/view?d=01">발표자료 보기 →</a></li>
+      <li><span class="no">02</span><span>기업 AX전환 사례발표</span><span class="who"><b class="tm">14:30–14:50</b> EMBA 25기 손소희 · CJ ENM 출신 콘텐츠 PD</span><a class="see" href="/slides/view?d=02">발표자료 보기 →</a></li>
+      <li><span class="no">03</span><span>기업인증이 중소기업들에 미치는 영향</span><span class="who"><b class="tm">14:50–15:10</b> EMBA 23기 정석진·김학미 · SG솔루션 대표</span><a class="see" href="/slides/view?d=03">발표자료 보기 →</a></li>
+      <li><span class="no">04</span><span>모두의 창업 경험담</span><span class="who"><b class="tm">15:10–15:30</b> EMBA 23기 김의선 · 제로에스 대표</span><a class="see" href="/slides/view?d=04">발표자료 보기 →</a></li>
+      <li><span class="no">05</span><span>나만의 아이디어를 브랜드로 만드는 방법</span><span class="who"><b class="tm">15:30–15:50</b> EMBA 24기 김승진 · 인터엠 신사업기획팀</span><a class="see" href="/slides/view?d=05">발표자료 보기 →</a></li>
+      <li><span class="no">06</span><span>AI 시대 기업들의 브랜드 홍보</span><span class="who"><b class="tm">15:50–16:10</b> EMBA 23기 김경수 · AI마케팅뉴스 대표</span><a class="see" href="/slides/view?d=06">발표자료 보기 →</a></li>
+      <li><span class="no">07</span><span>엑셀러레이터가 알려주는 대한민국 지원사업의 모든 것</span><span class="who"><b class="tm">16:10–16:40</b> 호남벤처스 조성철 이사</span><a class="see" href="/slides/view?d=07">발표자료 보기 →</a></li>
     </ol>
+  </div>
+</section>
+
+<section id="slides">
+  <div class="wrap">
+    <span class="eyebrow">발표자료</span>
+    <h2>컨퍼런스 발표자료 다시 보기</h2>
+    <p class="lead">12월 12일 컨퍼런스에서 발표한 강연 7편과 IR 피칭 5편입니다. 누르면 화면에서 한 장씩 넘겨 볼 수 있습니다.</p>
+    <div class="decks">
+      <a class="deck" href="/slides/view?d=01"><img src="/slides/thumb/01.webp" alt="세무담당자는 알고, 대표는 모르는 것들 발표자료 표지" loading="lazy" width="640" height="360"><div><small>Part 1 · 강연 01</small><b>세무담당자는 알고, 대표는 모르는 것들</b><span>전다슬</span></div></a>
+      <a class="deck" href="/slides/view?d=02"><img src="/slides/thumb/02.webp" alt="기업 AX전환 사례발표 발표자료 표지" loading="lazy" width="640" height="360"><div><small>Part 1 · 강연 02</small><b>기업 AX전환 사례발표</b><span>손소희</span></div></a>
+      <a class="deck" href="/slides/view?d=03"><img src="/slides/thumb/03.webp" alt="기업인증이 중소기업들에 미치는 영향 발표자료 표지" loading="lazy" width="640" height="360"><div><small>Part 1 · 강연 03</small><b>기업인증이 중소기업들에 미치는 영향</b><span>정석진·김학미</span></div></a>
+      <a class="deck" href="/slides/view?d=04"><img src="/slides/thumb/04.webp" alt="모두의 창업 경험담 발표자료 표지" loading="lazy" width="640" height="360"><div><small>Part 1 · 강연 04</small><b>모두의 창업 경험담</b><span>김의선</span></div></a>
+      <a class="deck" href="/slides/view?d=05"><img src="/slides/thumb/05.webp" alt="나만의 아이디어를 브랜드로 만드는 방법 발표자료 표지" loading="lazy" width="640" height="360"><div><small>Part 1 · 강연 05</small><b>나만의 아이디어를 브랜드로 만드는 방법</b><span>김승진</span></div></a>
+      <a class="deck" href="/slides/view?d=06"><img src="/slides/thumb/06.webp" alt="AI 시대 기업들의 브랜드 홍보 발표자료 표지" loading="lazy" width="640" height="360"><div><small>Part 1 · 강연 06</small><b>AI 시대 기업들의 브랜드 홍보</b><span>김경수</span></div></a>
+      <a class="deck" href="/slides/view?d=07"><img src="/slides/thumb/07.webp" alt="엑셀러레이터가 알려주는 대한민국 지원사업의 모든 것 발표자료 표지" loading="lazy" width="640" height="360"><div><small>Part 1 · 강연 07</small><b>엑셀러레이터가 알려주는 대한민국 지원사업의 모든 것</b><span>호남벤처스 조성철</span></div></a>
+      <a class="deck" href="/slides/view?d=08"><img src="/slides/thumb/08.webp" alt="로봇컴 · D-Voice 발표자료 표지" loading="lazy" width="640" height="360"><div><small>Part 2 · IR 01</small><b>로봇컴 · D-Voice</b><span>이경일 대표</span></div></a>
+      <a class="deck" href="/slides/view?d=09"><img src="/slides/thumb/09.webp" alt="FOCUS 발표자료 표지" loading="lazy" width="640" height="360"><div><small>Part 2 · IR 02</small><b>FOCUS</b><span>조용철 대표</span></div></a>
+      <a class="deck" href="/slides/view?d=13"><img src="/slides/thumb/13.webp" alt="MaloWEB 발표자료 표지" loading="lazy" width="640" height="360"><div><small>Part 2 · IR 03</small><b>MaloWEB</b><span>김경수 대표</span></div></a>
+      <a class="deck" href="/slides/view?d=11"><img src="/slides/thumb/11.webp" alt="NEXT50 발표자료 표지" loading="lazy" width="640" height="360"><div><small>Part 2 · IR 04</small><b>NEXT50</b><span>김동언 대표</span></div></a>
+      <a class="deck" href="/slides/view?d=12"><img src="/slides/thumb/12.webp" alt="말랑 발표자료 표지" loading="lazy" width="640" height="360"><div><small>Part 2 · IR 05</small><b>말랑</b><span>손소희 대표</span></div></a>
+    </div>
   </div>
 </section>
 

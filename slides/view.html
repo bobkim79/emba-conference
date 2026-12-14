@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>발표자료 · 2026 경희 EMBA 컨퍼런스</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="/favicon.svg">
+<style>
+:root{--bg:#120708;--ink:#f6ecec;--sub:#cdb6b8;--gold:#e7c26a;--wine:#8c1a1f;--line:#3a2224}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.5 "Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif}
+body{display:flex;flex-direction:column}
+header{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:calc(env(safe-area-inset-top,0px) + 10px) max(16px,env(safe-area-inset-right,0px)) 10px max(16px,env(safe-area-inset-left,0px));border-bottom:1px solid var(--line)}
+header .t{min-width:0}
+header small{display:block;color:var(--gold);font-size:13px}
+header h1{margin:0;font-size:clamp(16px,2.2vw,21px);line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header p{margin:0;color:var(--sub);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+a.back,button{flex:none;font:inherit;font-size:14px;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:999px;padding:8px 14px;text-decoration:none;cursor:pointer}
+button:hover,a.back:hover{border-color:var(--gold)}
+button:disabled{opacity:.35;cursor:default}
+.track{flex:1;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;outline:none}
+.track::-webkit-scrollbar{display:none}
+.sl{flex:0 0 100%;scroll-snap-align:center;display:grid;place-items:center;padding:12px}
+.sl img{max-width:100%;max-height:100%;width:auto;height:auto;aspect-ratio:16/9;object-fit:contain;background:#000;border-radius:6px;box-shadow:0 6px 30px rgba(0,0,0,.5)}
+footer{display:flex;gap:10px;align-items:center;justify-content:center;padding:10px 16px calc(env(safe-area-inset-bottom,0px) + 12px);border-top:1px solid var(--line)}
+.cnt{min-width:6em;text-align:center;color:var(--sub);font-variant-numeric:tabular-nums}
+.cnt b{color:var(--ink)}
+.msg{flex:1;display:grid;place-items:center;color:var(--sub);padding:24px;text-align:center}
+@media(max-width:600px){header{flex-wrap:wrap}.full{display:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="t"><small id="part">발표자료</small><h1 id="ttl">불러오는 중…</h1><p id="who"></p></div>
+  <div style="display:flex;gap:8px"><button type="button" class="full" id="bFull">전체화면</button><a class="back" href="https://conf.e-mba.io/#slides">목록으로</a></div>
+</header>
+<div class="track" id="tr" tabindex="0" aria-label="발표 슬라이드"></div>
+<footer><button type="button" id="bPrev" aria-label="이전 장">이전</button><div class="cnt" id="cnt"></div><button type="button" id="bNext" aria-label="다음 장">다음</button></footer>
+<script src="/slides/decks.js"></script>
+<script src="/slides/view.js"></script>
+</body>
+</html>
