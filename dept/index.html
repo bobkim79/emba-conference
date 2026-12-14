@@ -456,6 +456,28 @@ input,select,textarea{font:400 15px var(--kr);color:var(--ink);background:#fff;b
 .org-grid b{display:block;font-weight:700;font-size:24px;color:var(--ink)}
 .org-grid span{font-size:14.5px;font-weight:300;color:#555}
 
+.dk-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:14px;margin-top:20px}
+.dk-card{display:flex;flex-direction:column;gap:4px;text-align:left;padding:0 0 14px;border:1px solid #E5D5D6;border-radius:14px;background:#fff;cursor:pointer;overflow:hidden;font:inherit;color:inherit;transition:border-color .15s,transform .15s}
+.dk-card:hover,.dk-card:focus-visible{border-color:#9E1915;transform:translateY(-2px)}
+.dk-card img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;background:#111;margin-bottom:8px}
+.dk-card .k{padding:0 14px;font-size:13px;font-weight:700;color:#9E1915}
+.dk-card b{padding:0 14px;font-size:16px;line-height:1.4}
+.dk-card .w{padding:0 14px;font-size:14px;color:#767676}
+.dkv{position:fixed;inset:0;z-index:1000;display:flex;flex-direction:column;background:#0e0405;color:#fff}
+.dkv[hidden]{display:none!important}
+.dkv-top{display:flex;flex-direction:row;align-items:center;gap:12px;justify-content:space-between;text-align:left;padding:calc(env(safe-area-inset-top,0px) + 12px) 16px 12px}
+.dkv-top>div{min-width:0}
+.dkv-k{display:block;color:#F3D27A;font-size:13px}
+.dkv-t{display:block;font-size:18px;line-height:1.3;color:#fff}
+.dkv-body{flex:1;display:flex;min-height:0}
+.dkv-tr{flex:1;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.dkv-tr::-webkit-scrollbar{display:none}
+.dkv-sl{flex:0 0 100%;scroll-snap-align:center;display:grid;place-items:center;padding:8px 16px;min-width:0}
+.dkv-sl img{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;border-radius:6px;background:#000}
+.dkv-bot{display:flex;align-items:center;justify-content:center;gap:14px;padding:12px 16px calc(env(safe-area-inset-bottom,0px) + 14px)}
+.dkv button{flex:none;font:inherit;font-size:15px;color:#fff;background:transparent;border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:9px 18px;cursor:pointer;box-shadow:none}
+.dkv button:disabled{opacity:.3;cursor:default}
+.dkv-cnt{min-width:5.5em;text-align:center;font-variant-numeric:tabular-nums;color:#ddd}
 .irjoin{position:relative;z-index:2;margin-top:80px;padding:0 20px}.irjoin .in{max-width:1250px;margin:0 auto;display:flex;align-items:center;gap:28px;padding:28px 32px;border-radius:20px;background:linear-gradient(135deg,#9E1915,#6E0F12);color:#fff}.irjoin img{flex:none;width:150px;height:150px;border-radius:12px;background:#fff;padding:8px}.irjoin small{font:700 13px Montserrat,sans-serif;letter-spacing:.2em;color:#F3D27A}.irjoin h2{margin:6px 0 8px;font-size:26px;font-weight:800;color:#fff}.irjoin p{margin:0 0 16px;font-size:16px;line-height:1.6;color:#FBEDEF}.irjoin .go{display:inline-block;padding:12px 26px;border-radius:999px;background:#fff;color:#9E1915;font-weight:800;font-size:16px;text-decoration:none}.irjoin .go:hover{background:#FBEDEF}@media(max-width:640px){.irjoin .in{flex-direction:column;text-align:center;padding:24px 20px}.irjoin h2{font-size:22px}}
 footer{position:relative;z-index:2;margin-top:40px;background:#F4F4F5;border-top:1px solid var(--line);color:#666;font-size:13.5px;padding:36px 20px}
 footer .in{max-width:1250px;margin:0 auto;display:grid;grid-template-columns:1.1fr 1fr 1fr;gap:28px}
@@ -642,8 +664,8 @@ footer a{color:var(--orange-d)}
   <div class="tab"><span>상세요강</span></div>
   <div class="grid g3 stats">
     <div class="box"><span class="en">PART 1<i class="lb">전문가 강연</i></span><b>7개</b><p>EMBA 원우·동문 + 엑셀러레이터</p></div>
-    <div class="box b2"><span class="en">PART 2<i class="lb">IR 피칭</i></span><b id="stIR">1/7팀</b><i class="prog"><s id="stIRb"></s></i><p>확정 <span id="stIRn">1</span>팀 · 선착순 접수 중</p></div>
-    <div class="box"><span class="en">VISITOR<i class="lb">투자 참관</i></span><b id="stVis">101명</b><i class="prog"><s id="stVisb"></s></i><p>참관 확정 · 가상 투자금 + 럭키드로우</p></div>
+    <div class="box b2"><span class="en">PART 2<i class="lb">IR 피칭</i></span><b>5팀</b><p>발표 · 가상 투자 · 결과 발표</p></div>
+    <div class="box"><span class="en">ARCHIVE<i class="lb">발표자료</i></span><b>12편</b><p>이 페이지 아래에서 바로 볼 수 있습니다</p></div>
   </div>
 
   <section id="e-overview" data-nav="01. OVERVIEW">
@@ -665,76 +687,21 @@ footer a{color:var(--orange-d)}
       <li><span class="no">06</span><time>15:50–16:10</time><div><b>AI 시대 기업들의 브랜드 홍보</b><span>EMBA 23기 김경수 · AI마케팅뉴스 대표</span></div></li>
       <li><span class="no">07</span><time>16:10–16:40</time><div><b>엑셀러레이터가 알려주는 대한민국 지원사업의 모든 것</b><span>호남벤처스 조성철 이사</span></div></li>
     </ol>
-    <p class="sub">Part 2 IR 피칭 세부 시간표는 최종 확정 후 별도 공지됩니다.</p>
   </section>
 
   <section id="e-part2" data-nav="03. PART 2 · IR">
     <div class="hd"><i>03.</i><b>PART 2 · IR 피칭데이</b></div>
-    <p class="big">내 사업을 전문가 앞에서 <b>진짜 IR</b>로 발표해 보세요</p>
-    <div class="irh"><b>확정 피칭 팀</b><span id="irCnt"></span><em>마우스를 올리면 소개가 보입니다 (모바일은 터치)</em></div>
+    <p class="big">원우들의 사업을 <b>진짜 IR</b>로 발표한 자리</p>
+    <div class="irh"><b>피칭 팀</b><span id="irCnt"></span><em>마우스를 올리면 소개가 보입니다 (모바일은 터치)</em></div>
     <div class="irs" id="irs"></div>
     <div class="grid g2" style="margin-top:20px">
-      <div class="box"><span class="en">TEAMS</span><h3>7팀 선착순 접수</h3><p class="txt">발표할 7개 팀을 선착순으로 모집합니다. 마감 후 신청은 대기로 받고, 취소가 나오면 순서대로 올라갑니다.</p></div>
-      <div class="box b2"><span class="en">FORMAT</span><h3>발표 7분 + 질의응답 3분</h3><p class="txt">팀당 총 10분이 기본이며, 진행 상황에 따라 약간의 여유 시간을 둡니다.</p></div>
+      <div class="box"><span class="en">FORMAT</span><h3>발표 7분 + 질의응답 3분</h3><p class="txt">팀마다 7분 동안 사업을 발표하고, 3분 동안 질문을 받았습니다.</p></div>
+      <div class="box b2"><span class="en">INVEST</span><h3>참석자 모두가 가상 투자자</h3><p class="txt">참석자가 마음에 드는 팀에 가상 투자금을 나눠 투자하고, 결과를 현장에서 바로 발표했습니다.</p></div>
     </div>
-    <div class="grid g3" style="margin-top:12px">
-      <div class="box b3"><span class="en">WHO SHOULD APPLY</span><h3>이런 분을 기다립니다</h3><ul><li>창업했거나 준비 중이며 IR을 전문가 앞에서 해 보고 싶은 분</li><li>투자 유치·정부지원사업 전에 사업을 점검받고 싶은 분</li><li>자료는 있는데 “투자자가 어떻게 볼지” 모르겠는 분</li></ul></div>
-      <div class="box"><span class="en">ELIGIBILITY</span><h3>신청 대상</h3><p class="txt">EMBA 원우·동문뿐 아니라 경희대학교 구성원 중 창업을 준비하는 분 모두 신청할 수 있습니다.</p></div>
-      <div class="box b2"><span class="en">NOTE</span><h3>피칭 연습형 데이</h3><p class="txt">실제 투자 유치가 목적이 아닙니다. 준비하고 발표하는 과정 자체가 사업을 점검하는 훈련이 됩니다.</p></div>
-    </div>
-    <div class="bar"><b>필수확인</b><span>듣는 분들이 가장 궁금해하는 것은 “시장에 어떤 단계로 들어가 어떻게 돈을 버는가”입니다. 시장 진입 전략과 수익 구조를 꼭 넣어 주세요.</span></div>
   </section>
 
-  <section id="e-apply" data-nav="04. HOW TO APPLY">
-    <div class="hd"><i>04.</i><b>HOW TO APPLY</b></div>
-    <p class="big">메일 한 통이면 신청됩니다</p>
-    <div class="grid g2">
-      <div class="box stepc"><span class="no">01</span><h3>간단한 회사·팀 소개</h3><p>팀(회사)명, 대표자, 한 줄 소개, 사업 단계, 연락처를 적어 주세요.</p></div>
-      <div class="box b2 stepc"><span class="no">02</span><h3>피칭 자료</h3><p>PDF 또는 PPT 파일. 완성본이 아니어도 지금 가진 자료로 괜찮습니다.</p></div>
-    </div>
-    <div class="mail">
-      <div><span class="en">접수 이메일</span><br><code>bob@khu.ac.kr</code></div>
-      <div class="btns">
-        <button class="btn-n" data-copy="bob@khu.ac.kr">주소 복사</button>
-        <a class="btn-n" href="mailto:bob@khu.ac.kr?subject=%5BEMBA%20IR%20%ED%94%BC%EC%B9%AD%5D%20%ED%8C%80%EB%AA%85%20%EC%8B%A0%EC%B2%AD">메일 쓰기</a>
-      </div>
-    </div>
-    <div class="tpl" id="tpl">[EMBA IR 피칭] 팀명 신청
-
-1. 팀(회사)명:
-2. 대표자:
-3. 한 줄 소개:
-4. 사업 단계:
-5. 연락처:
-(피칭 자료 PDF 또는 PPT 첨부)</div>
-    <div class="btns" style="margin-top:10px"><button class="btn-n" data-copy-el="tpl">양식 복사</button></div>
-    <div class="bar"><b>안내</b><span>선착순 7팀이 마감되면 대기 접수로 전환합니다. 접수 마감일과 세부 운영사항은 최종 확정 후 이 페이지와 별도 공지로 안내합니다.</span></div>
-  </section>
-
-  <section id="e-visitor" data-nav="05. FOR VISITORS">
-    <div class="hd"><i>05.</i><b>FOR VISITORS</b></div>
-    <p class="big">듣고, 판단하고, <b>투자하세요</b></p>
-    <p class="txt">발표를 보기만 하지 않습니다. 참관하는 모든 분이 가상 투자자가 되어 마음에 드는 팀에 투자하고, 결과는 현장에서 바로 공개됩니다.</p>
-    <div class="grid g3" style="margin-top:20px">
-      <div class="box stepc"><span class="no">STEP 1</span><h3>IR 발표 관람</h3><p>7개 팀의 IR 피칭을 보고 질의응답을 듣습니다.</p></div>
-      <div class="box b2 stepc"><span class="no">STEP 2</span><h3>투자</h3><p>받은 가상 투자금을 원하는 팀에 자유롭게 나눠 투자합니다.</p></div>
-      <div class="box stepc"><span class="no">STEP 3</span><h3>결과 공개</h3><p>결과를 집계해 가장 많은 투자를 받은 1위 팀을 발표합니다.</p></div>
-    </div>
-    <div class="grid g2" style="margin-top:12px">
-      <div class="box b3 rule"><h3>참관 대상</h3><p>EMBA 원우·동문, 가족, 학교 구성원. 창업과 투자에 관심 있는 분이면 함께하실 수 있습니다.</p></div>
-      <div class="box dk rule"><h3>참여 혜택 · LUCKY DRAW</h3><p style="color:#FFF1F3">투자 경험과 함께, 마지막까지 행사장을 지켜주신 분들께 럭키드로우로 경품을 드립니다. 경품 내용은 확정 후 안내합니다.</p></div>
-    </div>
-    <p style="margin-top:16px"><a class="btn-n" href="https://onoffmix.com/event/352720" target="_blank" rel="noopener">참관 신청하기 (온오프믹스)</a></p>
-    <p class="sub">실제 금전 투자가 아닌 가상 투자금으로 진행하는 투자 체험입니다. 문의는 bob@khu.ac.kr로 받습니다.</p>
-  </section>
-
-  <section id="e-faq" data-nav="06. FAQ">
-    <div class="hd"><i>06.</i><b>FAQ</b></div>
-    <div class="faq" id="eventFaq"></div>
-  </section>
-
-  <section id="e-press" data-nav="07. PRESS">
-    <div class="hd"><i>07.</i><b>PRESS</b></div>
+  <section id="e-press" data-nav="04. PRESS">
+    <div class="hd"><i>04.</i><b>PRESS</b></div>
     <ul class="arrows">
       <li><span><b>코리아유스데일리 :</b> <a href="https://www.koreayouthdaily.com/news/606677" target="_blank" rel="noopener" style="text-decoration:underline">경희대 경영대학원 EMBA 경영혁신·성장 컨퍼런스 관련 보도</a></span></li>
       <li><span><b>미디어유스 :</b> <a href="https://www.mediayouth.kr/news/1057072" target="_blank" rel="noopener" style="text-decoration:underline">경희대 경영대학원 EMBA 경영혁신·성장 컨퍼런스 관련 보도</a></span></li>
@@ -743,6 +710,26 @@ footer a{color:var(--orange-d)}
       <li><span><b>데일리경제 · 2026.11.04 :</b> <a href="https://www.kdpress.co.kr/news/articleView.html?idxno=209711" target="_blank" rel="noopener" style="text-decoration:underline">경희대 경영대학원 EMBA학과, 12월 12일 「경영혁신·성장 컨퍼런스」 개최</a></span></li>
       <li><span><b>비즈니스코리아 · 2026.11.04 :</b> <a href="https://www.businesskorea.co.kr/news/articleView.html?idxno=280365" target="_blank" rel="noopener" style="text-decoration:underline">경희대 경영대학원 EMBA, 12월 경영혁신 컨퍼런스 개최</a></span></li>
     </ul>
+  </section>
+
+  <section id="e-slides" data-nav="05. 발표자료">
+    <div class="hd"><i>05.</i><b>발표자료</b></div>
+    <p class="big">강연 7편과 IR 피칭 5편을 <b>다시 보기</b></p>
+    <p class="txt">자료를 누르면 이 화면에서 바로 열립니다. 좌우로 넘기거나 방향키로 넘겨 보세요.</p>
+    <div class="dk-grid">
+      <button type="button" class="dk-card" data-deck="01"><img src="/slides/thumb/01.webp" alt="" loading="lazy" width="640" height="360"><span class="k">강연 01</span><b>세무담당자는 알고, 대표는 모르는 것들</b><span class="w">전다슬</span></button>
+      <button type="button" class="dk-card" data-deck="02"><img src="/slides/thumb/02.webp" alt="" loading="lazy" width="640" height="360"><span class="k">강연 02</span><b>기업 AX전환 사례발표</b><span class="w">손소희</span></button>
+      <button type="button" class="dk-card" data-deck="03"><img src="/slides/thumb/03.webp" alt="" loading="lazy" width="640" height="360"><span class="k">강연 03</span><b>기업인증이 중소기업들에 미치는 영향</b><span class="w">정석진·김학미</span></button>
+      <button type="button" class="dk-card" data-deck="04"><img src="/slides/thumb/04.webp" alt="" loading="lazy" width="640" height="360"><span class="k">강연 04</span><b>모두의 창업 경험담</b><span class="w">김의선</span></button>
+      <button type="button" class="dk-card" data-deck="05"><img src="/slides/thumb/05.webp" alt="" loading="lazy" width="640" height="360"><span class="k">강연 05</span><b>나만의 아이디어를 브랜드로 만드는 방법</b><span class="w">김승진</span></button>
+      <button type="button" class="dk-card" data-deck="06"><img src="/slides/thumb/06.webp" alt="" loading="lazy" width="640" height="360"><span class="k">강연 06</span><b>AI 시대 기업들의 브랜드 홍보</b><span class="w">김경수</span></button>
+      <button type="button" class="dk-card" data-deck="07"><img src="/slides/thumb/07.webp" alt="" loading="lazy" width="640" height="360"><span class="k">강연 07</span><b>엑셀러레이터가 알려주는 대한민국 지원사업의 모든 것</b><span class="w">호남벤처스 조성철</span></button>
+      <button type="button" class="dk-card" data-deck="08"><img src="/slides/thumb/08.webp" alt="" loading="lazy" width="640" height="360"><span class="k">IR 01</span><b>로봇컴 · D-Voice</b><span class="w">이경일</span></button>
+      <button type="button" class="dk-card" data-deck="09"><img src="/slides/thumb/09.webp" alt="" loading="lazy" width="640" height="360"><span class="k">IR 02</span><b>FOCUS</b><span class="w">조용철</span></button>
+      <button type="button" class="dk-card" data-deck="13"><img src="/slides/thumb/13.webp" alt="" loading="lazy" width="640" height="360"><span class="k">IR 03</span><b>MaloWEB</b><span class="w">김경수</span></button>
+      <button type="button" class="dk-card" data-deck="11"><img src="/slides/thumb/11.webp" alt="" loading="lazy" width="640" height="360"><span class="k">IR 04</span><b>NEXT50</b><span class="w">김동언</span></button>
+      <button type="button" class="dk-card" data-deck="12"><img src="/slides/thumb/12.webp" alt="" loading="lazy" width="640" height="360"><span class="k">IR 05</span><b>말랑</b><span class="w">손소희</span></button>
+    </div>
   </section>
 </div>
 
@@ -1058,16 +1045,6 @@ footer a{color:var(--orange-d)}
 </div>
 
 
-<section class="irjoin" aria-label="컨퍼런스 발표자료">
-  <div class="in">
-    <div class="tx">
-      <small>12.12 CONFERENCE</small>
-      <h2>컨퍼런스 발표자료 다시 보기</h2>
-      <p>경영혁신·성장 컨퍼런스의 강연 7편과 IR 피칭 5편 발표자료를 화면에서 바로 볼 수 있습니다.</p>
-      <a class="go" href="https://conf.e-mba.io/#slides">발표자료 보기</a>
-    </div>
-  </div>
-</section>
 <footer>
   <div class="in">
     <div><div class="logo" style="margin-bottom:10px"><span class="mk">E<b>MBA</b></span></div>경희대학교 경영대학원 EMBA학과<br>함께 배우고, 도전하고, 성장의 길을 연결하다<br><button type="button" class="fshare" id="siteShare">이 사이트 공유하기</button></div>
@@ -1085,7 +1062,9 @@ footer a{color:var(--orange-d)}
   </div>
 </div>
 
+<script src="/slides/decks.js" defer></script>
 <script src="/dept/app.js" defer></script>
+<script src="/dept/slides.js" defer></script>
 <script src="/dept/post.js" defer></script>
 <script src="/dept/comments.js" defer></script>
 </body>

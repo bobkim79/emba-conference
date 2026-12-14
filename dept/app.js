@@ -108,10 +108,7 @@ function tickCd(){
 tickCd();setInterval(tickCd,1000);
 function renderConfStats(){
   var n=IRTEAMS.length;
-  $('#stIR').textContent=n+'/'+CONF.irMax+'팀';$('#stIRn').textContent=n;
-  $('#stVis').textContent=CONF.vis+'명';
-  setTimeout(function(){$('#stIRb').style.width=(n/CONF.irMax*100)+'%';$('#stVisb').style.width=(CONF.vis/CONF.visMax*100)+'%'},300);
-  $('#irCnt').textContent=n+' / '+CONF.irMax+'팀';
+  if($('#irCnt'))$('#irCnt').textContent=n+'팀';
   var EM='<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="34" r="19" fill="#1a0507"/><path d="M12 96c2-24 17-36 38-36s36 12 38 36z" fill="#1a0507"/></svg>';
   var h='';
   for(var i=0;i<CONF.irMax;i++){
@@ -130,7 +127,7 @@ var DDAY=dd>0?'D-'+dd:(dd===0?'D-DAY':'종료');
 
 /* ================= 오른쪽 카드(페이지별) ================= */
 var ASIDE={
- event:'<div class="info"><div class="st"><span class="pill">모집중</span><span>행사까지 <b>'+DDAY+'</b></span></div><h2>2026 경영혁신·성장 컨퍼런스</h2><dl><div><dt>일시</dt><dd>2026.12.12 (토) 14:00</dd></div><div><dt>장소</dt><dd class="s">경희대 경영대학원 오비스홀 111호</dd></div><div><dt>Part 1</dt><dd class="s">전문가 강연 7개 (14:10~16:40)</dd></div><div><dt>Part 2 모집</dt><dd class="s">IR 7팀 선착순 · 발표 7분<br>+ 질의응답 3분</dd></div><div><dt>접수</dt><dd class="s">bob@khu.ac.kr</dd></div></dl><button class="btn-w" data-go="e-apply">IR 피칭 신청 방법</button></div><a class="btn-o" href="https://onoffmix.com/event/352720" target="_blank" rel="noopener">참관 신청하기</a>',
+ event:'<div class="info"><div class="st"><span class="pill">행사 종료</span><span>2026.12.12</span></div><h2>2026 경영혁신·성장 컨퍼런스</h2><dl><div><dt>일시</dt><dd>2026.12.12 (토) 14:00</dd></div><div><dt>장소</dt><dd class="s">경희대 경영대학원 오비스홀 111호</dd></div><div><dt>Part 1</dt><dd class="s">전문가 강연 7개</dd></div><div><dt>Part 2</dt><dd class="s">IR 피칭 5팀</dd></div></dl><button class="btn-w" data-go="e-slides">발표자료 보기</button></div>',
  guide:'<div class="info"><div class="st"><span class="pill">신입생</span><span>2026 2학기 이후</span></div><h2>한눈에 보기</h2><dl><div><dt>수업연한</dt><dd>4학기</dd></div><div><dt>졸업이수학점</dt><dd>30학점</dd></div><div><dt>수업</dt><dd class="s">토요일 1교시 10:00 · 2교시 14:00</dd></div><div><dt>등록금</dt><dd>700만원 / 학기</dd></div><div><dt>입학금</dt><dd class="s">100만원 (최초 1회)</dd></div></dl><button class="btn-w" data-go="g-faq">질문 검색하기</button></div><a class="btn-o" href="tel:029612384">신입생 상담 전화</a>',
  about:'<div class="info"><div class="st"><span class="pill">EMBA</span><span>SINCE 1966</span></div><h2>경희 EMBA학과</h2><dl><div><dt>소속</dt><dd class="s">경희대학교 경영대학원</dd></div><div><dt>방향</dt><dd class="s">함께 배우고, 도전하고, 성장의 길을 연결하다</dd></div><div><dt>학과장</dt><dd>강창동 교수</dd></div><div><dt>행정실</dt><dd class="s">오비스홀 414호 · 02-961-2384~5</dd></div></dl><button class="btn-w" data-go="a-curri">커리큘럼 보기</button></div><a class="btn-o" href="#/guide">신입생 안내 보기</a>',
  network:'<div class="info"><div class="st"><span class="pill">DB</span><span>교수·동문·재학생</span></div><h2>EMBA 네트워크</h2><dl><div><dt>등록 원우</dt><dd id="cnt2">0명</dd></div><div><dt>동문회</dt><dd class="s">EMBA 350여 명</dd></div><div><dt>총동문회</dt><dd class="s">경영대학원 1만 5천여 명</dd></div><div><dt>등록 요청</dt><dd class="s">bob@khu.ac.kr</dd></div></dl><button class="btn-w" data-go="n-join">등록 방법 보기</button></div><a class="btn-o" href="mailto:bob@khu.ac.kr?subject=%5BEMBA%20%EB%84%A4%ED%8A%B8%EC%9B%8C%ED%81%AC%5D%20%EB%93%B1%EB%A1%9D%20%EC%9A%94%EC%B2%AD">등록 요청하기</a>'
@@ -176,7 +173,7 @@ window.addEventListener('hashchange',route);
 
 /* ================= 렌더: FAQ ================= */
 (function(){
-  $('#eventFaq').innerHTML=EVENT_FAQ.map(function(f,i){return '<details'+(i===0?' open':'')+'><summary>'+esc(f[0])+'</summary><div class="ans">'+f[1]+'</div></details>'}).join('');
+  if($('#eventFaq'))$('#eventFaq').innerHTML=EVENT_FAQ.map(function(f,i){return '<details'+(i===0?' open':'')+'><summary>'+esc(f[0])+'</summary><div class="ans">'+f[1]+'</div></details>'}).join('');
 })();
 var gcat='전체',gq='';
 function hl(t,q){if(!q)return esc(t);var i=t.toLowerCase().indexOf(q.toLowerCase());if(i<0)return esc(t);return esc(t.slice(0,i))+'<mark>'+esc(t.slice(i,i+q.length))+'</mark>'+esc(t.slice(i+q.length))}
