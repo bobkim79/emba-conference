@@ -102,7 +102,7 @@ main{min-width:0}
   background:linear-gradient(180deg,rgba(0,0,0,.18),rgba(0,0,0,.5)),url(assets/khu-spring.jpg) center/cover no-repeat}
 /* 행사 히어로: 자동재생 영상 + 어둡게 */
 .video.has-v{background:#111 url(assets/event/01.jpg) center/cover no-repeat}
-.video .bgs{position:absolute;inset:0;z-index:0;overflow:hidden}
+.video.has-v>.bgs{position:absolute;inset:0;z-index:0;overflow:hidden}
 .video .bgs i{position:absolute;inset:0;background:#111 center/cover no-repeat;opacity:0;animation:bgsf 10s infinite}
 .video .bgs i:nth-child(1){animation-delay:0s}
 .video .bgs i:nth-child(2){animation-delay:2s}
@@ -110,7 +110,6 @@ main{min-width:0}
 .video .bgs i:nth-child(4){animation-delay:6s}
 .video .bgs i:nth-child(5){animation-delay:8s}
 @keyframes bgsf{0%{opacity:0;transform:scale(1.03)}5%{opacity:1}20%{opacity:1}25%{opacity:0;transform:scale(1)}100%{opacity:0}}
-@media (prefers-reduced-motion:reduce){.video .bgs i{animation:none}.video .bgs i:first-child{opacity:1}}
 .video .bgv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}
 .video.has-v::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 0%,rgba(0,0,0,.08) 35%,rgba(0,0,0,.55) 68%,rgba(0,0,0,.82) 100%);z-index:1}
 .video.has-v>div{position:relative;z-index:2}
