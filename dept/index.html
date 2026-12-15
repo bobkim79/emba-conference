@@ -464,6 +464,12 @@ input,select,textarea{font:400 15px var(--kr);color:var(--ink);background:#fff;b
 .org-grid b{display:block;font-weight:700;font-size:24px;color:var(--ink)}
 .org-grid span{font-size:14.5px;font-weight:300;color:#555}
 
+.njoin{display:flex;align-items:center;gap:16px;margin-top:16px;flex-wrap:wrap}
+.njoin-b{margin:0;flex:none}
+.njoin-n{flex:1 1 320px;min-width:0;border:1px solid #E5D5D6;border-left:4px solid #9E1915;border-radius:12px;background:#FFF7F8;padding:12px 16px}
+.njoin-n b{display:block;font-size:15px;color:#1a0507;margin-bottom:4px}
+.njoin-n p{margin:0;font-size:14px;line-height:1.6;color:#555}
+.njoin-n strong{color:#9E1915;font-weight:700}
 .dk-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:14px;margin-top:20px}
 .dk-card{display:flex;flex-direction:column;gap:4px;text-align:left;padding:0 0 14px;border:1px solid #E5D5D6;border-radius:14px;background:#fff;cursor:pointer;overflow:hidden;font:inherit;color:inherit;transition:border-color .15s,transform .15s}
 .dk-card:hover,.dk-card:focus-visible{border-color:#9E1915;transform:translateY(-2px)}
@@ -1016,7 +1022,10 @@ footer a{color:var(--orange-d)}
       <div class="box b2 stepc"><span class="no">02</span><h3>게재 동의 확인</h3><p>공개할 항목(회사, 분야, 연락 방법)을 본인이 직접 선택합니다.</p></div>
       <div class="box stepc"><span class="no">03</span><h3>등록 완료</h3><p>확인 후 이 목록에 반영합니다. 수정·삭제도 같은 방법으로 요청합니다.</p></div>
     </div>
-    <p style="margin-top:16px"><a class="btn-n" href="mailto:bob@khu.ac.kr?subject=%5BEMBA%20%EB%84%A4%ED%8A%B8%EC%9B%8C%ED%81%AC%5D%20%EB%93%B1%EB%A1%9D%20%EC%9A%94%EC%B2%AD&body=%EC%9D%B4%EB%A6%84%3A%0A%EA%B8%B0%EC%88%98%3A%0A%EC%86%8C%EC%86%8D%C2%B7%EC%A7%81%ED%95%A8%3A%0A%ED%95%9C%20%EC%A4%84%20%EC%86%8C%EA%B0%9C%3A%0A%EA%B3%B5%EA%B0%9C%20%EB%8F%99%EC%9D%98%20%ED%95%AD%EB%AA%A9%3A">등록 요청 메일 쓰기</a></p>
+    <div class="njoin">
+      <p class="njoin-b"><a class="btn-n" href="mailto:bob@khu.ac.kr?subject=%5BEMBA%20%EB%84%A4%ED%8A%B8%EC%9B%8C%ED%81%AC%5D%20%EB%93%B1%EB%A1%9D%20%EC%9A%94%EC%B2%AD&body=%EC%9D%B4%EB%A6%84%3A%0A%EA%B8%B0%EC%88%98%3A%0A%EC%86%8C%EC%86%8D%C2%B7%EC%A7%81%ED%95%A8%3A%0A%ED%95%9C%20%EC%A4%84%20%EC%86%8C%EA%B0%9C%3A%0A%EA%B3%B5%EA%B0%9C%20%EB%8F%99%EC%9D%98%20%ED%95%AD%EB%AA%A9%3A">등록 요청 메일 쓰기</a></p>
+      <div class="njoin-n"><b>신입 기수는 한 번에 등록합니다</b><p>새 기수가 입학하면 전임 학회장·사무총장·학술국장이 신입 원우의 <strong>이름, 회사명, 직책, 회사 소개, 이메일</strong>을 정리해 제출합니다. 제출된 명단은 네트워크에 새로 등록되며, 개인이 따로 요청하지 않아도 됩니다.</p></div>
+    </div>
   </section>
 
   <section id="n-news" data-nav="03. EMBA LETTER">
