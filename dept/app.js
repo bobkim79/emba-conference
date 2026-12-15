@@ -134,7 +134,7 @@ var ASIDE={
 };
 
 /* ================= 라우터 ================= */
-var VIEWS=['event','guide','about','network'],cur='event',io;
+var VIEWS=['event','guide','about','network'],cur='about',io;
 var TABMETA={
  event:['경희대학교 경영대학원 EMBA학과 공식 안내: 2026 경영혁신·성장 컨퍼런스(12월 12일), 신입생 가이드, 학과 소개, 교수·동문·재학생 네트워크.','경희 EMBA | 경희대학교 경영대학원 EMBA학과'],
  guide:['경희 EMBA 신입생 가이드: 4학기 30학점, 토요일 수업, 등록금·입학금, 수업 방식, 졸업 요건과 자주 묻는 질문.','경희 EMBA 신입생 가이드'],
@@ -142,13 +142,13 @@ var TABMETA={
  network:['경희 EMBA 네트워크: 교수·동문·재학생 원우 데이터베이스, EMBA LETTER(보도·행사소식), 경조사.','경희 EMBA 네트워크 | 원우 DB·EMBA LETTER']
 };
 function route(){
-  var h=location.hash?location.hash.replace('#/',''):(location.pathname.replace(/^\//,'').split('/')[0]||'event');
-  if(VIEWS.indexOf(h)<0)h='event';
+  var h=location.hash?location.hash.replace('#/',''):(location.pathname.replace(/^\//,'').split('/')[0]||'about');
+  if(VIEWS.indexOf(h)<0)h='about';
   cur=h;
   VIEWS.forEach(function(v){$('#v-'+v).classList.toggle('on',v===h)});
   $$('#tabs a').forEach(function(a){a.classList.toggle('on',a.dataset.v===h)});
   document.title=$('#v-'+h).dataset.title;
-  var M=TABMETA[h]||TABMETA.event,cu=SITE+(h==='event'?'':h);
+  var M=TABMETA[h]||TABMETA.event,cu=SITE+(h==='about'?'':h);
   function sm(q,k,v){var e=document.querySelector(q);if(e)e.setAttribute(k,v)}
   sm('link[rel=canonical]','href',cu);sm('meta[name=description]','content',M[0]);
   sm('meta[property="og:url"]','content',cu);sm('meta[property="og:title"]','content',M[1]);sm('meta[property="og:description"]','content',M[0]);

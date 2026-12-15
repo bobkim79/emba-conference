@@ -101,7 +101,16 @@ main{min-width:0}
 .video{aspect-ratio:16/9;width:100%;border-radius:14px;overflow:hidden;position:relative;display:grid;place-items:end center;text-align:center;color:#fff;padding:24px 24px clamp(18px,3.2vw,36px);
   background:linear-gradient(180deg,rgba(0,0,0,.18),rgba(0,0,0,.5)),url(assets/khu-spring.jpg) center/cover no-repeat}
 /* 행사 히어로: 자동재생 영상 + 어둡게 */
-.video.has-v{background:#111 url(assets/hero-event.jpg) center/cover no-repeat}
+.video.has-v{background:#111 url(assets/event/01.jpg) center/cover no-repeat}
+.video .bgs{position:absolute;inset:0;z-index:0;overflow:hidden}
+.video .bgs i{position:absolute;inset:0;background:#111 center/cover no-repeat;opacity:0;animation:bgsf 30s infinite}
+.video .bgs i:nth-child(1){animation-delay:0s}
+.video .bgs i:nth-child(2){animation-delay:6s}
+.video .bgs i:nth-child(3){animation-delay:12s}
+.video .bgs i:nth-child(4){animation-delay:18s}
+.video .bgs i:nth-child(5){animation-delay:24s}
+@keyframes bgsf{0%{opacity:0;transform:scale(1.04)}4%{opacity:1}20%{opacity:1}24%{opacity:0;transform:scale(1)}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.video .bgs i{animation:none}.video .bgs i:first-child{opacity:1}}
 .video .bgv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}
 .video.has-v::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 0%,rgba(0,0,0,.08) 35%,rgba(0,0,0,.55) 68%,rgba(0,0,0,.82) 100%);z-index:1}
 .video.has-v>div{position:relative;z-index:2}
@@ -619,15 +628,15 @@ footer a{color:var(--orange-d)}
 <div class="deco" id="deco" aria-hidden="true"></div>
 
 <header class="top">
-  <a class="logo" href="#/event" aria-label="경희 EMBA 홈">
+  <a class="logo" href="#/about" aria-label="경희 EMBA 홈">
     <span class="mk">E<b>MBA</b></span>
     <span><small>경희대학교 경영대학원</small><strong>EMBA학과</strong></span>
   </a>
   <nav class="tabs" id="tabs" aria-label="주요 메뉴">
-    <a href="#/event" data-v="event"><b>01</b>행사 안내</a>
-    <a href="#/about" data-v="about"><b>02</b>학과 소개</a>
-    <a href="#/network" data-v="network"><b>03</b>EMBA 네트워크</a>
-    <a href="#/guide" data-v="guide"><b>04</b>신입생 안내</a>
+    <a href="#/about" data-v="about"><b>01</b>학과 소개</a>
+    <a href="#/network" data-v="network"><b>02</b>EMBA 네트워크</a>
+    <a href="#/guide" data-v="guide"><b>03</b>신입생 안내</a>
+    <a href="#/event" data-v="event"><b>04</b>경영혁신 컨퍼런스</a>
   </nav>
 </header>
 
@@ -640,22 +649,12 @@ footer a{color:var(--orange-d)}
 <div class="view" id="v-event" data-title="경희 EMBA | 2026 경영혁신·성장 컨퍼런스">
   <div class="hero">
     <h1 class="title">2026 경희 EMBA 경영혁신·성장 컨퍼런스</h1>
-    <div class="cd" id="cd" role="timer" aria-label="컨퍼런스 시작까지 남은 시간">
-      <div class="cd-t"><span class="cd-dot"></span><b>COUNTDOWN</b><em>2026.12.12 (토) 14:00 START</em></div>
-      <div class="cd-g">
-        <div class="cd-u"><b id="cdD">00</b><span>DAYS</span></div><i>:</i>
-        <div class="cd-u"><b id="cdH">00</b><span>HOURS</span></div><i>:</i>
-        <div class="cd-u"><b id="cdM">00</b><span>MIN</span></div><i>:</i>
-        <div class="cd-u s"><b id="cdS">00</b><span>SEC</span></div>
-      </div>
-    </div>
-    <div class="video has-v" aria-label="컨퍼런스 영상">
-      <!-- 영상 파일을 assets/event-hero.mp4 로 넣으면 자동재생됩니다 (없으면 사진이 보임) -->
-      <video class="bgv" id="heroV" src="assets/event-hero.mp4" poster="assets/hero-event.jpg" autoplay muted loop playsinline preload="metadata"></video>
+    <div class="video has-v" role="img" aria-label="2026 경희 EMBA 경영혁신·성장 컨퍼런스 현장 사진">
+      <div class="bgs" aria-hidden="true"><i style="background-image:url(assets/event/01.jpg)"></i><i style="background-image:url(assets/event/02.jpg)"></i><i style="background-image:url(assets/event/03.jpg)"></i><i style="background-image:url(assets/event/04.jpg)"></i><i style="background-image:url(assets/event/05.jpg)"></i></div>
       <div>
         <span class="tag">EMBA CONFERENCE · 2026.12.12 (토)</span>
         <strong>2026 경희 EMBA<br><em>경영혁신·성장</em> 컨퍼런스</strong>
-        <p>AI·혁신·사업화로 여는 지속가능한 성장의 기회. Part 1 전문가 강연과 Part 2 IR 피칭데이로 진행합니다.</p>
+        <p>AI·혁신·사업화로 여는 지속가능한 성장의 기회. Part 1 전문가 강연과 Part 2 IR 피칭데이로 진행했습니다.</p>
         <div class="meta"><span><b>DATE</b>2026.12.12 (토) 14:00</span><span><b>PLACE</b>경희대 경영대학원 오비스홀 111호</span></div>
       </div>
     </div>
