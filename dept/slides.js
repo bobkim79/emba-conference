@@ -25,7 +25,7 @@
   function go(i) {
     var tr = $('.dkv-tr', box); if (!tr) return;
     cur = Math.max(0, Math.min(deck.n - 1, i));
-    tr.children[cur].scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' }); paint();
+    tr.scrollTo({ left: cur * tr.clientWidth, behavior: 'auto' }); paint();
   }
   function open(id, from) {
     deck = D.filter(function (x) { return x.id === id; })[0]; if (!deck) return;

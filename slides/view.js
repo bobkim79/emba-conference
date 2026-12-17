@@ -13,7 +13,7 @@
     tr.innerHTML = h;
     let cur = 0;
     const paint = () => { $('cnt').innerHTML = '<b>' + (cur + 1) + '</b> / ' + d.n; $('bPrev').disabled = cur === 0; $('bNext').disabled = cur === d.n - 1; };
-    const go = i => { cur = Math.max(0, Math.min(d.n - 1, i)); tr.children[cur].scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' }); paint(); };
+    const go = i => { cur = Math.max(0, Math.min(d.n - 1, i)); tr.scrollTo({ left: cur * tr.clientWidth, behavior: 'auto' }); paint(); };
     tr.addEventListener('scroll', () => { const i = Math.round(tr.scrollLeft / tr.clientWidth); if (i !== cur) { cur = i; paint(); } }, { passive: true });
     $('bPrev').onclick = () => go(cur - 1); $('bNext').onclick = () => go(cur + 1);
     document.addEventListener('keydown', e => { if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') { e.preventDefault(); go(cur + 1); } if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); go(cur - 1); } });
